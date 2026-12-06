@@ -144,3 +144,93 @@ describe('job detail', () => {
     })
   })
 })
+
+describe('sync', () => {
+  test('"Buscar agora" runs the sources and shows the totals', async () => {
+    let release: () => void = () => {}
+    const calls = fakeApi({
+      'GET /api/board': () => jsonResponse(board({})),
+      'GET /api/sources': () => jsonResponse(SOURCES),
+      'POST /api/sync': () =>
+        new Promise((resolve) => {
+          release = () =>
+            resolve(
+              jsonResponse([
+                {
+                  id: 1,
+                  source: 'himalayas',
+                  started_at: '2026-12-06T10:00:00Z',
+                  finished_at: '2026-12-06T10:01:00Z',
+                  items_read: 40,
+                  jobs_created: 3,
+                  jobs_skipped: 37,
+                  error: null,
+                },
+              ]),
+            )
+        }),
+    })
+    const { user } = renderApp()
+
+    await user.click(await screen.findByRole('button', { name: 'Buscar agora' }))
+    expect(await screen.findByRole('progressbar', { name: 'Buscando vagas' })).toBeInTheDocument()
+    release()
+
+    expect(await screen.findByText('40 itens lidos, 3 vagas novas')).toBeInTheDocument()
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(calls.filter((c) => c.path.startsWith('/api/board')).length).toBeGreaterThan(1)
+  })
+
+  test('a failed source shows in the history', async () => {
+    fakeApi({
+      'GET /api/board': () => jsonResponse(board({})),
+      'GET /api/sources': () => jsonResponse(SOURCES),
+      'GET /api/sync/runs': () =>
+        jsonResponse([
+          {
+            id: 2,
+            source: 'himalayas',
+            started_at: '2026-12-06T10:00:00Z',
+            finished_at: '2026-12-06T10:00:05Z',
+            items_read: 0,
+            jobs_created: 0,
+            jobs_skipped: 0,
+            error: 'HTTPStatusError: 503',
+          },
+        ]),
+    })
+    const { user } = renderApp()
+
+    await user.dblClick(await screen.findByRole('button', { name: 'Coletas' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Coletas' })
+    expect(await within(dialog).findByText('Erro: HTTPStatusError: 503')).toBeInTheDocument()
+  })
+})
+
+describe('verdict override', () => {
+  test('picking a verdict saves the override and shows the Himalayas credit', async () => {
+    const calls = fakeApi({
+      'GET /api/board': () => jsonResponse(board({ found: [card({ source: 'himalayas' })] })),
+      'GET /api/sources': () => jsonResponse(SOURCES),
+      'GET /api/jobs/1': () => jsonResponse(jobDetail({ source: 'himalayas', verdict: 'no_go' })),
+      'PATCH /api/jobs/1': () =>
+        jsonResponse(jobDetail({ source: 'himalayas', verdict: 'no_go', verdict_override: 'go' })),
+    })
+    const { user } = renderApp()
+
+    await user.click(await screen.findByText('Treasury Analyst'))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('link', { name: 'Himalayas' })).toHaveAttribute(
+      'href',
+      'https://himalayas.app',
+    )
+    await user.selectOptions(within(dialog).getByLabelText('Veredito'), 'go')
+    await waitFor(() =>
+      expect(calls).toContainEqual({
+        method: 'PATCH',
+        path: '/api/jobs/1',
+        body: { verdict_override: 'go' },
+      }),
+    )
+  })
+})

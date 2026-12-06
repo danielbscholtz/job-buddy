@@ -1,0 +1,47 @@
+.body {
+  padding: 16px 20px;
+  overflow-x: auto;
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+  border-bottom: 1.5px solid var(--border-strong);
+}
+
+.table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.table td:nth-child(n + 3):nth-child(-n + 5),
+.table th:nth-child(n + 3):nth-child(-n + 5) {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.error {
+  color: var(--danger-text);
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}

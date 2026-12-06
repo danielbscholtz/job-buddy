@@ -39,3 +39,11 @@
 .notice button:hover {
   background: var(--selection);
 }
+
+.info {
+  border-color: var(--border-strong);
+}
+
+.info p {
+  color: var(--text-primary);
+}

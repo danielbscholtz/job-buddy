@@ -5,7 +5,7 @@
 App local que reúne vagas de várias fontes num só lugar, guarda cada vaga uma única vez e acompanha
 cada candidatura num quadro kanban.
 
-> Em construção. As etapas 1 a 3 de 8 estão prontas: o esqueleto, o banco e a API, e o quadro kanban com o tema desktop retrô.
+> Em construção. As etapas 1 a 4 de 8 estão prontas: o esqueleto, o banco e a API, o quadro kanban com o tema desktop retrô, e a primeira fonte (Himalayas) com triagem automática.
 
 ## O que ele vai fazer
 
@@ -46,6 +46,17 @@ cd frontend
 npm install
 npm run dev
 ```
+
+## Fontes de vagas e triagem
+
+"Buscar agora", na barra do topo, coleta de todas as fontes ativas. Cada vaga é gravada uma
+vez só (por fonte e id), filtrada (cargo, idioma, prazo) e avaliada pelas regras de
+`backend/config/triage.yaml`. Esse arquivo tem um perfil pessoal e fica fora do Git: copie
+`backend/config/triage.example.yaml` para começar. Depois de editar, "Refazer triagem" na
+janela Coletas avalia de novo as vagas abertas.
+
+As vagas da Himalayas vêm da [API pública](https://himalayas.app/docs/remote-jobs-api),
+apontam para o anúncio original e ficam só na sua máquina.
 
 ## Verificações
 

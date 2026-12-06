@@ -12,7 +12,7 @@ import {
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { ApiError } from '../../api/client'
 import { api } from '../../api/jobs'
-import type { JobDetail, JobStatus } from '../../api/types'
+import type { JobDetail, JobStatus, Verdict } from '../../api/types'
 import { Button3D } from '../../components/Button3D'
 import { DialogWindow } from '../../components/DialogWindow'
 import { FavoriteStar } from '../../components/FavoriteStar'
@@ -26,6 +26,8 @@ import {
   shortDate,
 } from '../../labels'
 import styles from './JobDetailDialog.module.css'
+
+const VERDICTS: Verdict[] = ['go', 'go_caveats', 'no_go', 'review']
 
 type Props = {
   jobId: number | null
@@ -71,6 +73,12 @@ function useJobActions(job: JobDetail | undefined, onError: (m: string) => void)
       mutationFn: (status: JobStatus) => api.setStatus(job!.id, status),
       onSuccess: (updated) => client.setQueryData(['job', updated.id], updated),
       onError: fail('Não deu para mudar o status'),
+      onSettled: refresh,
+    }),
+    verdict: useMutation({
+      mutationFn: (verdict: Verdict | null) => api.setVerdictOverride(job!.id, verdict),
+      onSuccess: (updated) => client.setQueryData(['job', updated.id], updated),
+      onError: fail('Não deu para mudar o veredito'),
       onSettled: refresh,
     }),
     favorite: useMutation({
@@ -202,6 +210,26 @@ export function JobDetailDialog({ jobId, onClose, onError }: Props) {
                 </select>
               )}
             </Field>
+            <Field label="Veredito">
+              {(props) => (
+                <select
+                  {...props}
+                  className={inputClass}
+                  value={data.verdict_override ?? ''}
+                  disabled={actions.verdict.isPending}
+                  onChange={(e) =>
+                    actions.verdict.mutate((e.target.value || null) as Verdict | null)
+                  }
+                >
+                  <option value="">Automático ({VERDICT_LABEL[data.verdict]})</option>
+                  {VERDICTS.map((verdict) => (
+                    <option key={verdict} value={verdict}>
+                      {VERDICT_LABEL[verdict]}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
             <a className={styles.link} href={data.url} target="_blank" rel="noreferrer">
               Abrir anúncio <ExternalLink size={14} aria-hidden />
             </a>
@@ -217,6 +245,15 @@ export function JobDetailDialog({ jobId, onClose, onError }: Props) {
               <Meta icon={CalendarDays} label="Aplicada" value={shortDate(data.applied_at)} />
             )}
           </dl>
+
+          {data.source === 'himalayas' && (
+            <p className={styles.credit}>
+              Vaga via{' '}
+              <a href="https://himalayas.app" target="_blank" rel="noreferrer">
+                Himalayas
+              </a>
+            </p>
+          )}
 
           {data.verdict_reasons.length > 0 && (
             <Section title="Triagem">

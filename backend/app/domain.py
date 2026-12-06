@@ -54,7 +54,7 @@ MANUAL_SOURCE = "manual"
 # "active" turns true as each source's collector is built (steps 4 to 6).
 SOURCES: tuple[tuple[str, str, bool], ...] = (
     ("manual", "Cadastro manual", True),
-    ("himalayas", "Himalayas", False),
+    ("himalayas", "Himalayas", True),
     ("gupy", "Gupy", False),
     ("weworkremotely", "We Work Remotely", False),
     ("linkedin", "LinkedIn", False),

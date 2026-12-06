@@ -8,6 +8,8 @@ import type {
   JobStatus,
   Note,
   Source,
+  SyncRun,
+  Verdict,
 } from './types'
 
 function boardQuery(filters: BoardFilters, extra: Record<string, string> = {}): string {
@@ -45,4 +47,13 @@ export const api = {
     request<Note>(`/api/jobs/${jobId}/notes`, { method: 'POST', ...json({ body }) }),
 
   deleteNote: (id: number) => request<void>(`/api/notes/${id}`, { method: 'DELETE' }),
+
+  setVerdictOverride: (id: number, verdict_override: Verdict | null) =>
+    request<JobDetail>(`/api/jobs/${id}`, { method: 'PATCH', ...json({ verdict_override }) }),
+
+  sync: () => request<SyncRun[]>('/api/sync', { method: 'POST' }),
+
+  syncRuns: () => request<SyncRun[]>('/api/sync/runs'),
+
+  rerunTriage: () => request<{ jobs_triaged: number }>('/api/triage/rerun', { method: 'POST' }),
 }

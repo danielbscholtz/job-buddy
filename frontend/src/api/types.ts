@@ -74,3 +74,14 @@ export type JobCreate = {
 }
 
 export type Source = { key: string; label: string; active: boolean }
+
+export type SyncRun = {
+  id: number
+  source: string
+  started_at: string
+  finished_at: string | null
+  items_read: number
+  jobs_created: number
+  jobs_skipped: number
+  error: string | null
+}

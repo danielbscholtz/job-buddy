@@ -91,4 +91,7 @@ export function jobDetail(overrides: Partial<JobDetail> = {}): JobDetail {
   }
 }
 
-export const SOURCES = [{ key: 'manual', label: 'Cadastro manual', active: true }]
+export const SOURCES = [
+  { key: 'manual', label: 'Cadastro manual', active: true },
+  { key: 'himalayas', label: 'Himalayas', active: true },
+]

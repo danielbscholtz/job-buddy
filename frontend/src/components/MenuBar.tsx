@@ -2,6 +2,7 @@ import * as Menu from '@radix-ui/react-dropdown-menu'
 import { Check, Moon, Sun } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { BoardFilters } from '../api/types'
+import { SyncButton } from '../features/sync/SyncButton'
 import { useClock } from '../hooks/useClock'
 import styles from './MenuBar.module.css'
 
@@ -9,6 +10,9 @@ type Props = {
   filters: BoardFilters
   onFiltersChange: (change: Partial<BoardFilters>) => void
   onNewJob: () => void
+  onOpenRuns: () => void
+  syncing: boolean
+  onSync: () => void
   theme: 'light' | 'dark'
   onToggleTheme: () => void
 }
@@ -50,7 +54,16 @@ function Toggle({
   )
 }
 
-export function MenuBar({ filters, onFiltersChange, onNewJob, theme, onToggleTheme }: Props) {
+export function MenuBar({
+  filters,
+  onFiltersChange,
+  onNewJob,
+  onOpenRuns,
+  syncing,
+  onSync,
+  theme,
+  onToggleTheme,
+}: Props) {
   const clock = useClock()
   return (
     <header className={styles.bar}>
@@ -59,6 +72,12 @@ export function MenuBar({ filters, onFiltersChange, onNewJob, theme, onToggleThe
         <TopMenu label="Vagas">
           <Menu.Item className={styles.item} onSelect={onNewJob}>
             Nova vaga…
+          </Menu.Item>
+          <Menu.Item className={styles.item} onSelect={onSync} disabled={syncing}>
+            Buscar agora
+          </Menu.Item>
+          <Menu.Item className={styles.item} onSelect={onOpenRuns}>
+            Coletas…
           </Menu.Item>
         </TopMenu>
         <TopMenu label="Filtros">
@@ -85,6 +104,7 @@ export function MenuBar({ filters, onFiltersChange, onNewJob, theme, onToggleThe
         </TopMenu>
       </nav>
       <div className={styles.right}>
+        <SyncButton running={syncing} onSync={onSync} />
         <button
           type="button"
           className={styles.iconButton}

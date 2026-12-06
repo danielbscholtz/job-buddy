@@ -5,7 +5,7 @@
 A local app that gathers job listings from several sources in one place, stores each listing once,
 and tracks every application on a kanban board.
 
-> Work in progress. Steps 1 to 3 of 8 are done: the skeleton, the database and API, and the kanban board with the retro desktop theme.
+> Work in progress. Steps 1 to 4 of 8 are done: the skeleton, the database and API, the kanban board with the retro desktop theme, and the first source (Himalayas) with automatic triage.
 
 ## What it will do
 
@@ -46,6 +46,17 @@ cd frontend
 npm install
 npm run dev
 ```
+
+## Job sources and triage
+
+"Buscar agora" in the top bar collects from every active source. Each listing is saved once
+(by source and id), filtered (title, language, age) and scored by the rules in
+`backend/config/triage.yaml`. That file holds a personal profile and is ignored by Git:
+copy `backend/config/triage.example.yaml` to start. After editing it, "Refazer triagem" in
+the Coletas window scores the open listings again.
+
+Listings from Himalayas come from its [public API](https://himalayas.app/docs/remote-jobs-api),
+link to the original posting and stay on your machine.
 
 ## Checks
 

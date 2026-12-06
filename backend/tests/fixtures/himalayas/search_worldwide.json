@@ -1,0 +1,81 @@
+{
+  "updatedAt": 1795366696,
+  "offset": 0,
+  "limit": 20,
+  "totalCount": 1,
+  "jobs": [
+    {
+      "title": "Liquidity Operations Analyst",
+      "excerpt": "Work with the best We are Example Co, the ultimate destination for decentralized trading platforms.",
+      "companyName": "Example Co 7",
+      "companySlug": "example-co-7",
+      "companyLogo": null,
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": null,
+      "locationRestrictions": [],
+      "timezoneRestrictions": [
+        -11,
+        -10,
+        -9.5,
+        -9,
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3.5,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        3.5,
+        4,
+        4.5,
+        5,
+        5.5,
+        5.75,
+        6,
+        6.5,
+        7,
+        8,
+        8.75,
+        9,
+        9.5,
+        10,
+        10.5,
+        11,
+        12,
+        12.75,
+        13,
+        14
+      ],
+      "categories": [
+        "Liquidity-Operations",
+        "Trading-Operations",
+        "DeFi-Operations",
+        "Crypto-Operations",
+        "Financial-Operations-Analyst",
+        "Treasury-Operations-Analyst",
+        "Banking-Operations-Analyst",
+        "Operations-Analyst"
+      ],
+      "parentCategories": [
+        "Operations"
+      ],
+      "description": "<h3><strong>Work with the best</strong></h3><p>We are Example Co, the ultimate destination for decentralized trading platforms. We are not satisfied with the limitations of centralized exchanges or the complexities of building decentralized order books. We aim to make trading easy, fast, and secure for everyone. How? By fusing the simplicity of CeFi with the power of DeFi.<br><br>At the heart of the issue lies “liquidity”. Builders often grapple with a paradox; traders need liquidity, but liquidity demands traders. Our solution is simple as is bold –concentrate all liquidity into one order book. One order book that connects all the liquidity in the crypto space.<br><br>Our ambition doesn't stop there. We're omnichain, championing chain abstraction. We envision seamless transactions, where the underlying blockchain is merely a detail. By concentrating liquidity, we aim to redefine the crypto landscape, making bridging and wrapped assets a thing of the past.<br><br>We are Example Co, and we are here to revolutionize DeFi, democratizing access to financial opportunities and fostering a fair, equitable paradigm for all.",
+      "pubDate": 1795366696,
+      "expiryDate": 1800550696,
+      "applicationLink": "https://jobs.example.com/example-co-7/liquidity-operations-analyst",
+      "guid": "https://himalayas.app/companies/example-co-7/jobs/liquidity-operations-analyst"
+    }
+  ]
+}

@@ -1,12 +1,14 @@
-import { FilePlus2, Inbox, LayoutGrid, MessagesSquare, Send } from 'lucide-react'
+import { FilePlus2, History, Inbox, LayoutGrid, MessagesSquare, Send } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import type { BoardFilters, ColumnKey } from './api/types'
 import { DesktopIcon } from './components/DesktopIcon'
 import { MenuBar } from './components/MenuBar'
-import { Notice } from './components/Notice'
+import { Notice, type NoticeTone } from './components/Notice'
 import { BoardWindow } from './features/board/BoardWindow'
 import { JobDetailDialog } from './features/job/JobDetailDialog'
 import { NewJobDialog } from './features/job/NewJobDialog'
+import { SyncHistoryDialog } from './features/sync/SyncHistoryDialog'
+import { useSync } from './features/sync/useSync'
 import { useTheme } from './hooks/useTheme'
 import styles from './App.module.css'
 
@@ -22,14 +24,20 @@ export default function App() {
   const [filters, setFilters] = useState<BoardFilters>(INITIAL_FILTERS)
   const [openJobId, setOpenJobId] = useState<number | null>(null)
   const [newJobOpen, setNewJobOpen] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<{ message: string; tone: NoticeTone } | null>(null)
+  const [runsOpen, setRunsOpen] = useState(false)
   const [focusRequest, setFocusRequest] = useState<{ column: ColumnKey; at: number } | null>(null)
 
   const changeFilters = useCallback(
     (change: Partial<BoardFilters>) => setFilters((current) => ({ ...current, ...change })),
     [],
   )
-  const showError = useCallback((message: string) => setNotice(message), [])
+  const showError = useCallback((message: string) => setNotice({ message, tone: 'error' }), [])
+  const showMessage = useCallback(
+    (message: string, isError: boolean) => setNotice({ message, tone: isError ? 'error' : 'info' }),
+    [],
+  )
+  const sync = useSync(showMessage)
   const dismissNotice = useCallback(() => setNotice(null), [])
   const [tab, setTab] = useState<ColumnKey>('found')
   const focusColumn = (column: ColumnKey) => {
@@ -43,6 +51,9 @@ export default function App() {
         filters={filters}
         onFiltersChange={changeFilters}
         onNewJob={() => setNewJobOpen(true)}
+        onOpenRuns={() => setRunsOpen(true)}
+        syncing={sync.isPending}
+        onSync={() => sync.mutate()}
         theme={theme}
         onToggleTheme={toggleTheme}
       />
@@ -73,6 +84,11 @@ export default function App() {
             icon={<MessagesSquare size={26} />}
             onOpen={() => focusColumn('interview')}
           />
+          <DesktopIcon
+            label="Coletas"
+            icon={<History size={26} />}
+            onOpen={() => setRunsOpen(true)}
+          />
         </nav>
         <main className={styles.windows}>
           <BoardWindow
@@ -89,7 +105,8 @@ export default function App() {
       </div>
       <JobDetailDialog jobId={openJobId} onClose={() => setOpenJobId(null)} onError={showError} />
       <NewJobDialog open={newJobOpen} onOpenChange={setNewJobOpen} onCreated={setOpenJobId} />
-      <Notice message={notice} onDismiss={dismissNotice} />
+      <SyncHistoryDialog open={runsOpen} onOpenChange={setRunsOpen} onMessage={showMessage} />
+      <Notice message={notice?.message ?? null} tone={notice?.tone} onDismiss={dismissNotice} />
     </div>
   )
 }

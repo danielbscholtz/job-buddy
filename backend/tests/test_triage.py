@@ -1,0 +1,117 @@
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+from app.domain import Verdict, WorkMode
+from app.services.collection import rejection
+from app.services.triage import TriageInput, triage
+from app.sources.base import JobCandidate
+from app.text import detect_language, html_to_text
+from app.triage_config import load_config
+
+CONFIG = load_config(Path(__file__).parents[1] / "config" / "triage.example.yaml")
+NOW = datetime(2026, 12, 6, tzinfo=UTC)
+ENGLISH = (
+    "You will join our team and work with the finance group to build reports for "
+    "customers. This is a remote role and you will report to the head of data."
+)
+
+
+def job(**fields) -> TriageInput:
+    base = {
+        "title": "Data Analyst",
+        "location": "Worldwide",
+        "work_mode": WorkMode.REMOTE,
+        "description": ENGLISH,
+    }
+    return TriageInput(**(base | fields))
+
+
+def test_clean_job_is_go():
+    result = triage(job(currency="USD"), CONFIG)
+    assert result.verdict == Verdict.GO
+    assert result.reasons == []
+    assert result.fit_score >= 5
+
+
+def test_no_description_is_review():
+    result = triage(job(description=None), CONFIG)
+    assert result.verdict == Verdict.REVIEW
+
+
+@pytest.mark.parametrize(
+    ("fields", "verdict"),
+    [
+        ({"currency": "GBP"}, Verdict.NO_GO),
+        ({"currency": "BRL"}, Verdict.NO_GO),
+        ({"currency": "BRL", "location_restrictions": ["Brazil"]}, Verdict.GO),
+        ({"currency": "CAD"}, Verdict.GO_CAVEATS),
+        ({"salary_text": "R$ 8.000 / month", "location": "Brazil"}, Verdict.GO),
+    ],
+)
+def test_currency_filter(fields, verdict):
+    assert triage(job(**fields), CONFIG).verdict == verdict
+
+
+def test_hybrid_and_country_lists_fail():
+    assert triage(job(work_mode=WorkMode.HYBRID), CONFIG).verdict == Verdict.NO_GO
+    blocked = triage(job(location_restrictions=["United States"]), CONFIG)
+    assert blocked.reasons == ["Só contrata em United States"]
+    assert triage(job(location_restrictions=["Brazil", "Chile"]), CONFIG).verdict == Verdict.GO
+    us_only = triage(job(description=ENGLISH + "\nYou must be located in the US."), CONFIG)
+    assert us_only.reasons == ["Só contrata nos EUA"]
+
+
+def test_required_item_fails_but_nice_to_have_does_not():
+    required = ENGLISH + "\nRequirements:\n- 6+ years in analytics"
+    assert triage(job(description=required), CONFIG).reasons == ["Pede 5+ anos de experiência"]
+    optional_line = ENGLISH + "\nRequirements:\n- 6+ years in analytics is a plus"
+    assert triage(job(description=optional_line), CONFIG).verdict == Verdict.GO
+    optional_section = ENGLISH + "\nNice to have:\n- 6+ years in analytics"
+    assert triage(job(description=optional_section), CONFIG).verdict == Verdict.GO
+
+
+def test_relocation_fails_and_caveats_stay_go():
+    moving = triage(job(description=ENGLISH + "\nYou must relocate to Toronto."), CONFIG)
+    assert moving.verdict == Verdict.NO_GO
+    travel = triage(job(description=ENGLISH + "\nUp to 25% travel."), CONFIG)
+    assert travel.verdict == Verdict.GO_CAVEATS
+    assert travel.reasons == ["Viagens de 25% do tempo"]
+    light = triage(job(description=ENGLISH + "\nTravel up to 5% of the time."), CONFIG)
+    assert light.verdict == Verdict.GO
+
+
+def candidate(**fields) -> JobCandidate:
+    base = {
+        "external_id": "x",
+        "title": "Data Analyst",
+        "company": "Acme",
+        "url": "https://acme.example/jobs/1",
+        "published_at": NOW - timedelta(days=2),
+        "description": ENGLISH,
+    }
+    return JobCandidate(**(base | fields))
+
+
+def test_collection_filters():
+    assert rejection(candidate(), CONFIG, NOW) is None
+    assert rejection(candidate(title="Head of Data"), CONFIG, NOW) == "cargo"
+    assert rejection(candidate(title="VP, Finance"), CONFIG, NOW) == "cargo"
+    assert rejection(candidate(title="Senior Data Analyst"), CONFIG, NOW) is None
+    old = candidate(published_at=NOW - timedelta(days=31))
+    assert rejection(old, CONFIG, NOW) == "antiga"
+    expired = candidate(expires_at=NOW - timedelta(days=1))
+    assert rejection(expired, CONFIG, NOW) == "expirada"
+    spanish = (
+        "Buscamos una persona con experiencia en datos para el equipo de finanzas y "
+        "los clientes de la empresa en toda la región con las mejores prácticas del sector"
+    )
+    assert rejection(candidate(description=spanish), CONFIG, NOW) == "idioma"
+
+
+def test_text_helpers():
+    text = html_to_text("<p>About</p><ul><li>SQL</li><li>Python</li></ul>")
+    assert text == "About\n- SQL\n- Python"
+    assert detect_language(ENGLISH) == "en"
+    assert detect_language("Curto") is None

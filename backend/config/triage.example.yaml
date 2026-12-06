@@ -1,0 +1,87 @@
+# Example triage rules with a made-up profile. Copy to config/triage.yaml
+# (ignored by Git) and write your own. Patterns are case-insensitive regexes.
+
+search:
+  # One Himalayas search per term (country=Brazil, which includes worldwide jobs).
+  himalayas:
+    - data analyst
+    - customer success
+  gupy:
+    - analista de dados
+
+collection:
+  # Titles never saved.
+  discard_titles:
+    - '\bhead of\b'
+    - '\bdirector\b'
+    - '\bvp\b'
+    - '\bvice president\b'
+    - '\bprincipal\b'
+  languages: [en, pt]
+  max_age_days: 30
+
+# Date the person can start working from the place they will live.
+move_date: 2027-01-01
+
+currency:
+  accepted: [USD, EUR]
+  accepted_in_brazil: [BRL]
+  caveat: [CAD]
+
+hiring:
+  # Restriction lists that include one of these pass.
+  accepted_regions: [Brazil, LATAM, Latin America, South America, Americas]
+  blocked_countries: []
+  blocked_patterns:
+    - reason: Só contrata nos EUA
+      patterns:
+        - 'must (be|reside) (located |based )?in the (us|united states)'
+        - 'us citizens? only'
+    - reason: Exige autorização de trabalho local
+      patterns:
+        - 'authori[sz]ed to work in the (us|uk|united states|united kingdom|eu)'
+
+# Filter 3: required items the profile lacks. Ignored on lines or sections
+# with an optional marker.
+eliminatory:
+  - reason: Pede 5+ anos de experiência
+    patterns: ['\b([5-9]|1\d)\+? years']
+  - reason: Pede liderança de equipe
+    patterns: ['(manag|lead)(e|ing) a team', 'people management']
+
+optional_markers:
+  - 'nice to have'
+  - 'bonus'
+  - 'preferred'
+  - 'plus'
+  - 'diferencial'
+  - 'desejável'
+
+# Filter 4: the job only works by moving abroad.
+relocation:
+  - reason: Exige mudança de país
+    patterns: ['relocat(e|ion) (to|is required)', 'must relocate']
+
+# Become caveats, never NO-GO.
+caveats:
+  - reason: Exige diploma específico
+    patterns: ["bachelor'?s degree in (computer science|engineering)"]
+  - reason: Exige base fixa (home base)
+    patterns: ['home base']
+
+max_travel_percent: 10
+
+fit:
+  families:
+    data:
+      weight: 5
+      patterns: ['data analyst', 'analytics']
+    customer:
+      weight: 4
+      patterns: ['customer success', 'support']
+  sectors:
+    fintech:
+      weight: 2
+      patterns: ['fintech', 'payments']
+  keyword_weight: 1
+  keywords: [SQL, Python, Excel, Zendesk]

@@ -1,0 +1,81 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--btn-face);
+  border: 1.5px solid var(--btn-border);
+  border-radius: var(--radius-control);
+  box-shadow: 0 2px 0 var(--btn-base);
+  color: var(--text-on-accent);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--btn-face-hover);
+}
+
+.button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+}
+
+.label {
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  width: 96px;
+  height: 14px;
+  overflow: hidden;
+  background: var(--input-bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 3px;
+}
+
+/* Square blocks marching left to right, like an old installer. */
+.blocks {
+  position: absolute;
+  inset: 2px auto 2px 0;
+  width: 40px;
+  background: repeating-linear-gradient(90deg, var(--btn-face) 0 8px, transparent 8px 10px);
+  animation: march 1.4s steps(10) infinite;
+}
+
+@keyframes march {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(96px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blocks {
+    animation: none;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .button {
+    padding: 4px 8px;
+  }
+
+  .label {
+    display: none;
+  }
+}
