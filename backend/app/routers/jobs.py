@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.domain import JobStatus
 from app.schemas import JobCreate, JobDetail, JobPage, JobUpdate, NoteCreate, NoteOut
+from app.services import favorites as favorite_service
 from app.services import jobs as job_service
 from app.services import notes as note_service
 
@@ -57,3 +58,13 @@ def delete_job(job_id: int, db: Db) -> None:
 @router.post("/{job_id}/notes", response_model=NoteOut, status_code=status.HTTP_201_CREATED)
 def add_note(job_id: int, data: NoteCreate, db: Db):
     return note_service.add_note(db, job_id, data.body)
+
+
+@router.put("/{job_id}/favorite", status_code=status.HTTP_204_NO_CONTENT)
+def mark_favorite(job_id: int, db: Db) -> None:
+    favorite_service.set_favorite(db, job_id, True)
+
+
+@router.delete("/{job_id}/favorite", status_code=status.HTTP_204_NO_CONTENT)
+def unmark_favorite(job_id: int, db: Db) -> None:
+    favorite_service.set_favorite(db, job_id, False)

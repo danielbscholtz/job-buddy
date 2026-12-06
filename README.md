@@ -5,7 +5,7 @@
 A local app that gathers job listings from several sources in one place, stores each listing once,
 and tracks every application on a kanban board.
 
-> Work in progress. Steps 1 and 2 of 8 are done: the skeleton, the database and the jobs and notes API.
+> Work in progress. Steps 1 to 3 of 8 are done: the skeleton, the database and API, and the kanban board with the retro desktop theme.
 
 ## What it will do
 
@@ -22,7 +22,7 @@ Everything runs on `127.0.0.1`. Gmail access is read-only and the token stays in
 
 | Layer    | Technology                                    |
 | -------- | --------------------------------------------- |
-| Frontend | React, Vite, TypeScript, TanStack Query       |
+| Frontend | React, Vite, TypeScript, TanStack Query, dnd-kit, Radix UI |
 | Backend  | Python 3.12, FastAPI, Pydantic                |
 | Database | SQLite, SQLAlchemy 2.0, Alembic                 |
 | Tests    | pytest, Vitest                                |

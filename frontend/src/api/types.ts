@@ -1,0 +1,76 @@
+// Mirrors backend/app/schemas.py.
+
+export type JobStatus =
+  'new' | 'applied' | 'in_progress' | 'interviewing' | 'offer' | 'rejected' | 'discarded'
+
+export type WorkMode = 'remote' | 'hybrid' | 'onsite' | 'unknown'
+export type Verdict = 'go' | 'go_caveats' | 'no_go' | 'review'
+export type ColumnKey = 'found' | 'applied' | 'active' | 'interview' | 'rejected'
+
+export type BoardCard = {
+  id: number
+  title: string
+  company: string
+  source: string
+  status: JobStatus
+  verdict: Verdict
+  caveat: string | null
+  fit_score: number
+  published_at: string
+  applied_at: string | null
+  days_since_applied: number | null
+  is_favorite: boolean
+  has_pending_update: boolean
+}
+
+export type BoardColumn = {
+  key: ColumnKey
+  title: string
+  drop_status: JobStatus
+  total: number
+  page: number
+  page_size: number
+  cards: BoardCard[]
+}
+
+export type Board = { columns: BoardColumn[] }
+
+export type BoardFilters = {
+  source: string
+  q: string
+  show_no_go: boolean
+  show_old_rejected: boolean
+}
+
+export type Note = { id: number; job_id: number; body: string; created_at: string }
+
+export type JobDetail = {
+  id: number
+  source: string
+  title: string
+  company: string
+  location: string
+  work_mode: WorkMode
+  url: string
+  salary_text: string | null
+  description: string | null
+  status: JobStatus
+  published_at: string
+  applied_at: string | null
+  verdict: Verdict
+  verdict_reasons: string[]
+  fit_score: number
+  verdict_override: Verdict | null
+  is_favorite: boolean
+  notes: Note[]
+}
+
+export type JobCreate = {
+  title: string
+  company: string
+  url: string
+  location: string
+  work_mode: WorkMode
+}
+
+export type Source = { key: string; label: string; active: boolean }

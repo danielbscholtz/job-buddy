@@ -1,0 +1,21 @@
+.star {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.star:hover {
+  background: var(--selection);
+}
+
+.active svg {
+  fill: var(--btn-face);
+  stroke: var(--btn-border);
+}

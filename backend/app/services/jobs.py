@@ -8,13 +8,13 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.domain import MANUAL_SOURCE, JobStatus
 from app.errors import ApiError, ConflictError, NotFoundError
-from app.models import Job
+from app.models import Job, utcnow
 from app.schemas import JobCreate, JobUpdate
 
 PAGE_SIZE = 50
 
 
-def _like(term: str) -> str:
+def like_pattern(term: str) -> str:
     escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     return f"%{escaped}%"
 
@@ -36,14 +36,15 @@ def list_jobs(
     if source:
         query = query.where(Job.source == source)
     if q and q.strip():
-        pattern = _like(q.strip())
+        pattern = like_pattern(q.strip())
         query = query.where(
             or_(Job.title.ilike(pattern, escape="\\"), Job.company.ilike(pattern, escape="\\"))
         )
 
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     items = db.scalars(
-        query.order_by(Job.created_at.desc(), Job.id.desc())
+        query.options(selectinload(Job.favorite))
+        .order_by(Job.created_at.desc(), Job.id.desc())
         .offset((page - 1) * PAGE_SIZE)
         .limit(PAGE_SIZE)
     ).all()
@@ -51,7 +52,7 @@ def list_jobs(
 
 
 def get_job(db: Session, job_id: int, *, with_notes: bool = False) -> Job:
-    query = select(Job).where(Job.id == job_id)
+    query = select(Job).where(Job.id == job_id).options(selectinload(Job.favorite))
     if with_notes:
         query = query.options(selectinload(Job.notes))
     job = db.scalar(query)
@@ -81,9 +82,12 @@ def change_status(job: Job, new_status: JobStatus) -> None:
         raise ApiError("Para descartar, mande a vaga para a Lixeira", field="status")
     if job.status == JobStatus.DISCARDED:
         raise ApiError("Restaure a vaga da Lixeira antes de mudar o status", field="status")
+    if new_status == job.status:
+        return
     if new_status == JobStatus.APPLIED and job.applied_at is None:
         job.applied_at = date.today()
     job.status = new_status
+    job.status_changed_at = utcnow()
 
 
 def update_job(db: Session, job_id: int, data: JobUpdate) -> Job:

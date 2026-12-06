@@ -5,7 +5,7 @@
 App local que reúne vagas de várias fontes num só lugar, guarda cada vaga uma única vez e acompanha
 cada candidatura num quadro kanban.
 
-> Em construção. As etapas 1 e 2 de 8 estão prontas: o esqueleto, o banco e a API de vagas e notas.
+> Em construção. As etapas 1 a 3 de 8 estão prontas: o esqueleto, o banco e a API, e o quadro kanban com o tema desktop retrô.
 
 ## O que ele vai fazer
 
@@ -22,7 +22,7 @@ Tudo roda em `127.0.0.1`. O acesso ao Gmail é só leitura e o token fica no cof
 
 | Camada   | Tecnologia                                        |
 | -------- | ------------------------------------------------- |
-| Frontend | React, Vite, TypeScript, TanStack Query           |
+| Frontend | React, Vite, TypeScript, TanStack Query, dnd-kit, Radix UI |
 | Backend  | Python 3.12, FastAPI, Pydantic                    |
 | Banco    | SQLite, SQLAlchemy 2.0, Alembic                   |
 | Testes   | pytest, Vitest                                    |

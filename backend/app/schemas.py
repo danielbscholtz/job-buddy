@@ -92,6 +92,8 @@ class JobOut(BaseModel):
     verdict_override: Verdict | None
     created_at: datetime
     updated_at: datetime
+    status_changed_at: datetime
+    is_favorite: bool
 
 
 class JobDetail(JobOut):
@@ -104,3 +106,33 @@ class JobPage(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class BoardCard(BaseModel):
+    id: int
+    title: str
+    company: str
+    source: str
+    status: JobStatus
+    verdict: Verdict
+    caveat: str | None
+    fit_score: int
+    published_at: datetime
+    applied_at: date | None
+    days_since_applied: int | None
+    is_favorite: bool
+    has_pending_update: bool
+
+
+class BoardColumn(BaseModel):
+    key: str
+    title: str
+    drop_status: JobStatus
+    total: int
+    page: int
+    page_size: int
+    cards: list[BoardCard]
+
+
+class Board(BaseModel):
+    columns: list[BoardColumn]

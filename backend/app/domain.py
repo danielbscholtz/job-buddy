@@ -48,3 +48,16 @@ class DiscardReason(StrEnum):
 
 
 MANUAL_SOURCE = "manual"
+
+
+# Every source the app knows, in the order the filter shows them.
+# "active" turns true as each source's collector is built (steps 4 to 6).
+SOURCES: tuple[tuple[str, str, bool], ...] = (
+    ("manual", "Cadastro manual", True),
+    ("himalayas", "Himalayas", False),
+    ("gupy", "Gupy", False),
+    ("weworkremotely", "We Work Remotely", False),
+    ("linkedin", "LinkedIn", False),
+    ("glassdoor", "Glassdoor", False),
+    ("indeed", "Indeed", False),
+)

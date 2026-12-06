@@ -1,0 +1,70 @@
+.btn {
+  display: inline-block;
+  background: var(--btn-base);
+  border: 1.5px solid var(--btn-border);
+  border-radius: var(--radius-control);
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: var(--btn-face);
+  color: var(--text-on-accent);
+  font: 700 14px/1.2 var(--font-ui);
+  border: 1.5px solid var(--btn-border);
+  border-radius: var(--radius-control);
+  margin: -1.5px;
+  transform: translateY(-2px);
+  transition:
+    transform 60ms ease-out,
+    background 60ms;
+}
+
+.btn:hover > span {
+  transform: translateY(-3px);
+  background: var(--btn-face-hover);
+}
+
+.btn:active > span {
+  transform: translateY(0);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.btn:disabled > span {
+  transform: translateY(-2px);
+}
+
+.secondary {
+  background: var(--btn2-base);
+  border-color: var(--btn2-border);
+}
+
+.secondary > span {
+  background: var(--btn2-face);
+  border-color: var(--btn2-border);
+  color: var(--text-primary);
+}
+
+.secondary:hover > span {
+  background: var(--btn2-face);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn > span {
+    transition: none;
+  }
+}

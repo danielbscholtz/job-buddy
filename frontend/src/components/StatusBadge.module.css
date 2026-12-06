@@ -1,0 +1,37 @@
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--border-strong) 30%, transparent);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.new {
+  background: var(--status-nova);
+}
+.applied {
+  background: var(--status-aplicada);
+}
+.in_progress {
+  background: var(--status-ativa);
+}
+.interviewing {
+  background: var(--status-entrevista);
+}
+.offer {
+  background: var(--status-oferta);
+}
+.rejected {
+  background: var(--status-recusada);
+}
+.discarded {
+  background: var(--status-arquivada);
+}
+
+[data-theme='dark'] .badge {
+  color: var(--text-on-accent);
+}

@@ -1,0 +1,103 @@
+/* Warm retro desktop theme. Every color in the app comes from here:
+   no loose hex values in components. Fonts are bundled with @fontsource,
+   so the app makes no external request and works offline. */
+@import '@fontsource/nunito/400.css';
+@import '@fontsource/nunito/600.css';
+@import '@fontsource/nunito/700.css';
+@import '@fontsource/nunito/800.css';
+@import '@fontsource/silkscreen/400.css';
+@import '@fontsource/source-code-pro/400.css';
+
+:root {
+  /* Desktop */
+  --desktop-bg: #f3e4cc;
+  --wallpaper:
+    radial-gradient(ellipse at 20% 110%, #e9a15f 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 0%, #f7d9a8 0%, transparent 50%),
+    linear-gradient(180deg, #f6e7cf 0%, #efcfa2 60%, #e4ad78 100%);
+
+  /* Windows */
+  --window-bg: #fbf4e8;
+  --window-sidebar-bg: #f4e7d3;
+  --window-titlebar-bg: #f0dfc5;
+  --menubar-bg: rgb(251 244 232 / 0.85);
+  --border: #d8c3a5;
+  --border-strong: #8c7257;
+  --radius-window: 14px;
+  --radius-control: 6px;
+  --shadow-window: 0 4px 6px -1px rgb(74 45 20 / 0.12), 0 2px 4px -2px rgb(74 45 20 / 0.1);
+  --shadow-window-active:
+    0 12px 28px -6px rgb(74 45 20 / 0.28), 0 4px 8px -4px rgb(74 45 20 / 0.18);
+  --overlay: rgb(43 29 20 / 0.35);
+
+  /* Text */
+  --text-primary: #2b1d14;
+  --text-secondary: #6b5442;
+  --text-muted: #765f4d; /* adjusted from #7d6553 to reach 4.5:1 */
+  --text-on-accent: #2b1d14;
+  --text-on-wallpaper-shadow: 0 1px 0 rgb(255 248 236 / 0.9);
+  --link: #a4471f;
+
+  /* Primary 3D button (amber) */
+  --btn-face: #f0a23b;
+  --btn-face-hover: #f5b055;
+  --btn-base: #c9760f;
+  --btn-border: #9e5a0b;
+
+  /* Secondary 3D button (cream) */
+  --btn2-face: #fbf4e8;
+  --btn2-base: #d8c3a5;
+  --btn2-border: #8c7257;
+
+  /* States */
+  --danger: #c8452a; /* icons only: 4.43:1 on the window */
+  --danger-text: #9f3418; /* error messages: 6.45:1 on the window */
+  --focus-ring: #e07a2e;
+  --selection: #ffe2b3;
+  --input-bg: #fffbf4;
+  --icon-accent: #9e5a0b;
+
+  /* Job status badges (background; text is always --text-primary) */
+  --status-nova: #f6c86a;
+  --status-aplicada: #e9b08a;
+  --status-ativa: #f3b77a;
+  --status-entrevista: #f09a6b;
+  --status-oferta: #b9d08c;
+  --status-recusada: #d9cbbb;
+  --status-arquivada: #e6dccf;
+
+  /* Typography */
+  --font-ui: 'Nunito', system-ui, sans-serif;
+  --font-pixel: 'Silkscreen', monospace;
+  --font-mono: 'Source Code Pro', ui-monospace, monospace;
+}
+
+/* Optional "warm night" mode; amber buttons stay the same. */
+[data-theme='dark'] {
+  --desktop-bg: #1f1712;
+  --wallpaper:
+    radial-gradient(ellipse at 20% 110%, #5a3418 0%, transparent 55%),
+    linear-gradient(180deg, #241b15 0%, #1f1712 100%);
+  --window-bg: #2a201a;
+  --window-sidebar-bg: #241b15;
+  --window-titlebar-bg: #33271f;
+  --menubar-bg: rgb(42 32 26 / 0.85);
+  --border: #4a3a2e;
+  --border-strong: #8c7257;
+  --text-primary: #f3e6d2;
+  --text-secondary: #cdb79c;
+  --text-muted: #b49e86;
+  --text-on-wallpaper-shadow: 0 1px 0 rgb(0 0 0 / 0.6);
+  --link: #f5b055;
+  --btn2-face: #33271f;
+  --btn2-base: #4a3a2e;
+  --danger-text: #f08a6e;
+  --selection: #5a3a1c;
+  --input-bg: #241b15;
+  --icon-accent: #f0a23b;
+  --overlay: rgb(0 0 0 / 0.5);
+}
+
+::selection {
+  background: var(--selection);
+}

@@ -1,6 +1,16 @@
 from datetime import UTC, date, datetime
 
-from sqlalchemy import JSON, Date, DateTime, ForeignKey, Index, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -41,6 +51,11 @@ class Job(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
     )
+    # When the job last moved between statuses: orders the board columns
+    # and drives the 30-day cut in Rejeitadas.
+    status_changed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, server_default=func.now()
+    )
 
     notes: Mapped[list["JobNote"]] = relationship(
         back_populates="job",
@@ -48,6 +63,11 @@ class Job(Base):
         passive_deletes=True,
         order_by="JobNote.created_at",
     )
+    favorite: Mapped["Favorite | None"] = relationship(passive_deletes=True)
+
+    @property
+    def is_favorite(self) -> bool:
+        return self.favorite is not None
 
 
 class JobNote(Base):

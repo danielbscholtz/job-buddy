@@ -1,0 +1,144 @@
+.card {
+  display: grid;
+  gap: 4px;
+  padding: 10px 10px 8px 12px;
+  background: var(--window-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.dragging {
+  position: relative;
+  z-index: 20;
+  cursor: grabbing;
+  box-shadow: var(--shadow-window-active);
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.title {
+  flex: 1;
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.company {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.verdict {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.go {
+  color: var(--text-primary);
+}
+
+.go_caveats,
+.review,
+.no_go {
+  color: var(--text-secondary);
+}
+
+.caveat {
+  font-weight: 600;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.meta > span {
+  white-space: nowrap;
+}
+
+.source {
+  padding: 0 6px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.pending {
+  width: 8px;
+  height: 8px;
+  background: var(--focus-ring);
+  border-radius: 50%;
+}
+
+.moreButton {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.moreButton:hover,
+.moreButton[data-state='open'] {
+  background: var(--selection);
+  border-color: var(--border);
+}
+
+.menu {
+  min-width: 200px;
+  padding: 6px;
+  background: var(--window-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-window-active);
+  z-index: 50;
+}
+
+.menuLabel {
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.menuItem {
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  outline: none;
+}
+
+.menuItem[data-highlighted] {
+  background: var(--selection);
+}

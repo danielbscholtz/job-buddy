@@ -1,0 +1,51 @@
+.icon {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 92px;
+  padding: 8px 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  cursor: default;
+}
+
+.icon:focus {
+  background: color-mix(in srgb, var(--selection) 70%, transparent);
+  border-color: var(--border);
+}
+
+.glyph {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  background: var(--window-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-window);
+  color: var(--icon-accent);
+}
+
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 20px;
+  padding: 1px 5px;
+  font: 400 11px/1.4 var(--font-pixel);
+  background: var(--btn-face);
+  border: 1px solid var(--btn-border);
+  border-radius: 999px;
+  color: var(--text-on-accent);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: var(--text-on-wallpaper-shadow);
+}
