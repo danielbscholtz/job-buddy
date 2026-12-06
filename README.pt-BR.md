@@ -5,7 +5,7 @@
 App local que reúne vagas de várias fontes num só lugar, guarda cada vaga uma única vez e acompanha
 cada candidatura num quadro kanban.
 
-> Em construção. A etapa 1 de 8 está pronta: o esqueleto do backend e do frontend.
+> Em construção. As etapas 1 e 2 de 8 estão prontas: o esqueleto, o banco e a API de vagas e notas.
 
 ## O que ele vai fazer
 
@@ -24,7 +24,7 @@ Tudo roda em `127.0.0.1`. O acesso ao Gmail é só leitura e o token fica no cof
 | -------- | ------------------------------------------------- |
 | Frontend | React, Vite, TypeScript, TanStack Query           |
 | Backend  | Python 3.12, FastAPI, Pydantic                    |
-| Banco    | SQLite, SQLAlchemy 2.0, Alembic (a partir da etapa 2) |
+| Banco    | SQLite, SQLAlchemy 2.0, Alembic                   |
 | Testes   | pytest, Vitest                                    |
 | Qualidade | Ruff, ESLint, Prettier, gitleaks                 |
 
@@ -36,6 +36,7 @@ Requisitos: Python 3.12 com [uv](https://docs.astral.sh/uv/) e Node.js 22 ou mai
 # backend, em http://127.0.0.1:8000 (documentação da API em /docs)
 cd backend
 uv sync
+uv run alembic upgrade head   # cria ou atualiza o job_buddy.db
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 

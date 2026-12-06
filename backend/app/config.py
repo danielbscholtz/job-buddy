@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     app_name: str = "Job Buddy"
     host: str = "127.0.0.1"
     port: int = 8000
+    database_url: str = "sqlite:///./job_buddy.db"
     cors_origins: list[str] = ["http://127.0.0.1:5173"]
 
 

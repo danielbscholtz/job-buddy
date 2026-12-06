@@ -5,7 +5,7 @@
 A local app that gathers job listings from several sources in one place, stores each listing once,
 and tracks every application on a kanban board.
 
-> Work in progress. Step 1 of 8 is done: the backend and frontend skeleton.
+> Work in progress. Steps 1 and 2 of 8 are done: the skeleton, the database and the jobs and notes API.
 
 ## What it will do
 
@@ -24,7 +24,7 @@ Everything runs on `127.0.0.1`. Gmail access is read-only and the token stays in
 | -------- | --------------------------------------------- |
 | Frontend | React, Vite, TypeScript, TanStack Query       |
 | Backend  | Python 3.12, FastAPI, Pydantic                |
-| Database | SQLite, SQLAlchemy 2.0, Alembic (from step 2) |
+| Database | SQLite, SQLAlchemy 2.0, Alembic                 |
 | Tests    | pytest, Vitest                                |
 | Quality  | Ruff, ESLint, Prettier, gitleaks              |
 
@@ -36,6 +36,7 @@ Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node.js 22 or l
 # backend, on http://127.0.0.1:8000 (API docs at /docs)
 cd backend
 uv sync
+uv run alembic upgrade head   # creates or updates job_buddy.db
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 

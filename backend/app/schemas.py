@@ -1,0 +1,106 @@
+from datetime import date, datetime
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
+
+from app.domain import JobStatus, Verdict, WorkMode
+from app.urls import clean_job_url
+
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+Company = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Location = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+SalaryText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+NoteBody = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
+
+
+class _Input(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class JobCreate(_Input):
+    title: Title
+    company: Company
+    url: str
+    location: Location = ""
+    work_mode: WorkMode = WorkMode.UNKNOWN
+    salary_text: SalaryText | None = None
+    description: str | None = None
+
+    @field_validator("url")
+    @classmethod
+    def _clean_url(cls, value: str) -> str:
+        return clean_job_url(value)
+
+
+class JobUpdate(_Input):
+    """Partial update: only the fields sent are changed."""
+
+    title: Title | None = None
+    company: Company | None = None
+    url: str | None = None
+    location: Location | None = None
+    work_mode: WorkMode | None = None
+    salary_text: SalaryText | None = None
+    description: str | None = None
+    status: JobStatus | None = None
+    verdict_override: Verdict | None = None
+
+    @field_validator("title", "company", "url", "location", "work_mode", "status", mode="before")
+    @classmethod
+    def _not_null(cls, value: object) -> object:
+        # These columns always hold a value: sending null cannot clear them.
+        if value is None:
+            raise ValueError("Não pode ficar vazio")
+        return value
+
+    @field_validator("url")
+    @classmethod
+    def _clean_url(cls, value: str) -> str:
+        return clean_job_url(value)
+
+
+class NoteCreate(_Input):
+    body: NoteBody
+
+
+class NoteOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    job_id: int
+    body: str
+    created_at: datetime
+
+
+class JobOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    source: str
+    title: str
+    company: str
+    location: str
+    work_mode: WorkMode
+    url: str
+    salary_text: str | None
+    status: JobStatus
+    published_at: datetime
+    applied_at: date | None
+    verdict: Verdict
+    verdict_reasons: list[str]
+    fit_score: int
+    verdict_override: Verdict | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class JobDetail(JobOut):
+    description: str | None
+    notes: list[NoteOut]
+
+
+class JobPage(BaseModel):
+    items: list[JobOut]
+    total: int
+    page: int
+    page_size: int
