@@ -1,0 +1,12 @@
+/* Placeholder until the retro desktop theme lands in step 3 (src/theme/tokens.css). */
+:root {
+  font-family: system-ui, sans-serif;
+  color: #2b1d14;
+  background: #f6ecdc;
+}
+
+.app {
+  max-width: 40rem;
+  margin: 4rem auto;
+  padding: 0 1rem;
+}

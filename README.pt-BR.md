@@ -1,0 +1,60 @@
+[English](README.md) | **Português**
+
+# Job Buddy
+
+App local que reúne vagas de várias fontes num só lugar, guarda cada vaga uma única vez e acompanha
+cada candidatura num quadro kanban.
+
+> Em construção. A etapa 1 de 8 está pronta: o esqueleto do backend e do frontend.
+
+## O que ele vai fazer
+
+- Coletar vagas dos alertas no Gmail (LinkedIn, Glassdoor, Indeed) e de APIs e feeds públicos
+  (Himalayas, Gupy, We Work Remotely), sob demanda e a cada 4 horas.
+- Dar um veredito para cada vaga (GO, GO com ressalvas, NO-GO) com regras num arquivo de configuração.
+- Ler no Gmail as respostas das empresas (recusas, entrevistas, testes) e sugerir o novo status para
+  você confirmar.
+- Mostrar tudo num quadro kanban com arrastar e soltar.
+
+Tudo roda em `127.0.0.1`. O acesso ao Gmail é só leitura e o token fica no cofre do sistema.
+
+## Stack
+
+| Camada   | Tecnologia                                        |
+| -------- | ------------------------------------------------- |
+| Frontend | React, Vite, TypeScript, TanStack Query           |
+| Backend  | Python 3.12, FastAPI, Pydantic                    |
+| Banco    | SQLite, SQLAlchemy 2.0, Alembic (a partir da etapa 2) |
+| Testes   | pytest, Vitest                                    |
+| Qualidade | Ruff, ESLint, Prettier, gitleaks                 |
+
+## Como rodar
+
+Requisitos: Python 3.12 com [uv](https://docs.astral.sh/uv/) e Node.js 22 ou mais novo.
+
+```bash
+# backend, em http://127.0.0.1:8000 (documentação da API em /docs)
+cd backend
+uv sync
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+```bash
+# frontend, em http://127.0.0.1:5173 (repassa /api para o backend)
+cd frontend
+npm install
+npm run dev
+```
+
+## Verificações
+
+```bash
+cd backend && uv run pytest && uv run ruff check . && uv run ruff format --check .
+cd frontend && npm test && npm run lint && npm run build
+```
+
+O gitleaks bloqueia segredos antes de cada commit: rode `pre-commit install` uma vez depois de clonar.
+
+## Licença
+
+[MIT](LICENSE)
