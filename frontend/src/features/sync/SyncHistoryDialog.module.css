@@ -45,3 +45,18 @@
   justify-content: flex-end;
   width: 100%;
 }
+
+.aiPanel {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: var(--window-sidebar-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.aiPanel p {
+  margin: 0;
+}

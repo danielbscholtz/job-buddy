@@ -1,3 +1,4 @@
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,6 +16,14 @@ class Settings(BaseSettings):
     # Pause between requests to the same source, to respect its rate limits.
     sync_request_delay: float = 2.0
     cors_origins: list[str] = ["http://127.0.0.1:5173"]
+    # Optional Claude analysis of jobs that pass the rules (paid API, off by default).
+    ai_triage_enabled: bool = False
+    ai_model: str = "claude-haiku-5-5"
+    ai_effort: str = "low"
+    ai_max_jobs_per_run: int = 300
+    ai_workers: int = 4
+    # Empty: the SDK looks for `ant auth login` or ANTHROPIC_API_KEY in the environment.
+    anthropic_api_key: SecretStr | None = None
 
 
 settings = Settings()

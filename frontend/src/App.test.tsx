@@ -234,3 +234,91 @@ describe('verdict override', () => {
     )
   })
 })
+
+describe('Claude analysis', () => {
+  test('the detail lists each requirement and what does not count', async () => {
+    fakeApi({
+      'GET /api/board': () => jsonResponse(board({ found: [card({ source: 'himalayas' })] })),
+      'GET /api/sources': () => jsonResponse(SOURCES),
+      'GET /api/jobs/1': () =>
+        jsonResponse(
+          jobDetail({
+            source: 'himalayas',
+            verdict: 'go_caveats',
+            ai_verdict: 'go_caveats',
+            ai_coverage: 83,
+            ai_summary: 'Bom encaixe em tesouraria.',
+            ai_model: 'claude-haiku-5-5',
+            ai_checked_at: '2026-12-06T10:00:00Z',
+            ai_requirements: [
+              {
+                text: 'Cash forecasting',
+                kind: 'skill',
+                required: true,
+                status: 'met',
+                evidence: 'Chefe de tesouraria por 2 anos',
+              },
+              { text: 'Kyriba', kind: 'tool', required: true, status: 'missing', evidence: '' },
+              {
+                text: 'Spanish',
+                kind: 'language',
+                required: false,
+                status: 'missing',
+                evidence: '',
+              },
+            ],
+          }),
+        ),
+    })
+    const { user } = renderApp()
+
+    await user.click(await screen.findByText('Treasury Analyst'))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('83% dos requisitos')).toBeInTheDocument()
+    expect(within(dialog).getByText('Chefe de tesouraria por 2 anos')).toBeInTheDocument()
+    expect(within(dialog).getByText(/ferramenta, não conta/)).toBeInTheDocument()
+    expect(within(dialog).getByText('Desejáveis')).toBeInTheDocument()
+  })
+
+  test('Coletas starts the analysis of the waiting jobs', async () => {
+    let started = false
+    const calls = fakeApi({
+      'GET /api/board': () => jsonResponse(board({})),
+      'GET /api/sources': () => jsonResponse(SOURCES),
+      'GET /api/sync/runs': () => jsonResponse([]),
+      'GET /api/triage/ai': () =>
+        jsonResponse({
+          enabled: true,
+          model: 'claude-haiku-5-5',
+          running: started,
+          pending: 12,
+          analyzed: 0,
+          failed: 0,
+          last_error: null,
+        }),
+      'POST /api/triage/ai': () => {
+        started = true
+        return jsonResponse(
+          {
+            enabled: true,
+            model: 'claude-haiku-5-5',
+            running: true,
+            pending: 12,
+            analyzed: 0,
+            failed: 0,
+            last_error: null,
+          },
+          202,
+        )
+      },
+    })
+    const { user } = renderApp()
+
+    await user.dblClick(await screen.findByRole('button', { name: 'Coletas' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Coletas' })
+    expect(await within(dialog).findByText(/12 vagas aguardando/)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Analisar agora' }))
+    expect(await within(dialog).findByText(/analisando… 0 prontas, 12 na fila/)).toBeInTheDocument()
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/api/triage/ai')).toBe(true)
+  })
+})

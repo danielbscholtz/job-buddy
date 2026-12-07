@@ -63,6 +63,32 @@ export type JobDetail = {
   verdict_override: Verdict | null
   is_favorite: boolean
   notes: Note[]
+  track: string | null
+  ai_verdict: Verdict | null
+  ai_coverage: number | null
+  ai_summary: string | null
+  ai_requirements: AiRequirement[] | null
+  ai_model: string | null
+  ai_checked_at: string | null
+  ai_error: string | null
+}
+
+export type AiRequirement = {
+  text: string
+  kind: 'experience' | 'skill' | 'tool' | 'education' | 'certification' | 'language' | 'other'
+  required: boolean
+  status: 'met' | 'partial' | 'missing'
+  evidence: string
+}
+
+export type AiStatus = {
+  enabled: boolean
+  model: string
+  running: boolean
+  pending: number
+  analyzed: number
+  failed: number
+  last_error: string | null
 }
 
 export type JobCreate = {

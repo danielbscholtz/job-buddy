@@ -87,6 +87,14 @@ export function jobDetail(overrides: Partial<JobDetail> = {}): JobDetail {
     verdict_override: null,
     is_favorite: false,
     notes: [],
+    track: null,
+    ai_verdict: null,
+    ai_coverage: null,
+    ai_summary: null,
+    ai_requirements: null,
+    ai_model: null,
+    ai_checked_at: null,
+    ai_error: null,
     ...overrides,
   }
 }

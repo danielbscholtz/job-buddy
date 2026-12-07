@@ -55,6 +55,16 @@ vez só (por fonte e id), filtrada (cargo, idioma, prazo) e avaliada pelas regra
 `backend/config/triage.example.yaml` para começar. Depois de editar, "Refazer triagem" na
 janela Coletas avalia de novo as vagas abertas.
 
+As regras encaixam cada cargo numa trilha do perfil (por exemplo desenvolvimento back-end
+júnior ou operações financeiras), cada uma com seu limite de anos de experiência pedidos.
+
+Opcionalmente, o Claude (Haiku por padrão) lê as vagas que passam pelas regras e confere cada
+requisito contra o perfil. O código transforma isso no veredito: 90% dos obrigatórios
+atendidos é GO, 75% é GO com ressalvas. Ferramentas e formação nunca contam contra. Vem
+desligado e usa a API paga do Claude, cobrada à parte dos planos do claude.ai: defina
+`AI_TRIAGE_ENABLED=true` no `backend/.env` e entre com `ant auth login` (ou defina
+`ANTHROPIC_API_KEY`). Os testes nunca chamam a API.
+
 As vagas da Himalayas vêm da [API pública](https://himalayas.app/docs/remote-jobs-api),
 apontam para o anúncio original e ficam só na sua máquina.
 

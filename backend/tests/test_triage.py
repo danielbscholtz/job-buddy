@@ -115,3 +115,30 @@ def test_text_helpers():
     assert text == "About\n- SQL\n- Python"
     assert detect_language(ENGLISH) == "en"
     assert detect_language("Curto") is None
+
+
+def test_tracks_by_title_level_and_years():
+    outside = triage(job(title="Video Editor"), CONFIG)
+    assert outside.verdict == Verdict.NO_GO
+    assert outside.reasons == ["Fora das áreas do perfil"]
+
+    senior = triage(job(title="Senior Data Analyst"), CONFIG)
+    assert senior.track == "data"
+    assert senior.reasons == ["Nível acima do perfil em Dados"]
+
+    too_many = triage(job(description=ENGLISH + "\nYou have 4+ years of experience."), CONFIG)
+    assert too_many.reasons == ["Pede 4+ anos; em Dados o limite é 3"]
+    within = triage(job(description=ENGLISH + "\n2-3 years of experience in SQL."), CONFIG)
+    assert within.verdict == Verdict.GO
+    optional = triage(job(description=ENGLISH + "\nNice to have:\n- 6 years of experience"), CONFIG)
+    assert optional.verdict == Verdict.GO
+
+    support = triage(job(title="Customer Support Lead", description=ENGLISH), CONFIG)
+    assert support.track == "customer" and support.verdict == Verdict.GO
+
+
+def test_required_years_ignores_company_age():
+    from app.services.triage import required_years
+
+    assert required_years("We were founded 10 years ago.", CONFIG) is None
+    assert required_years("- 3 anos de experiência com folha", CONFIG) == 3

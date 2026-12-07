@@ -32,6 +32,18 @@ class TriageResult:
     verdict: Verdict
     reasons: list[str]
     fit_score: int
+    track: str | None = None
+
+
+# "5+ years", "3-5 years of experience", "at least 4 years", "3 anos de experiência".
+_YEARS = re.compile(
+    r"(?:at least|minimum(?: of)?|min\.?|mínimo(?: de)?)?\s*\b(\d{1,2})\s*\+?"
+    r"(?:\s*(?:-|–|to|a)\s*\d{1,2})?\s*\+?\s*(?:years?|yrs?|anos?)\b",
+    re.IGNORECASE,
+)
+_EXPERIENCE = re.compile(
+    r"experi[eê]n|\bexp\b|\byears? of\b|\banos? de\b|\bworking\b", re.IGNORECASE
+)
 
 
 def _currencies(job: TriageInput) -> set[str]:
@@ -107,6 +119,40 @@ def _check_requirements(description: str, config: TriageConfig) -> list[str]:
     return failures
 
 
+def track_of(title: str, config: TriageConfig) -> str | None:
+    for key, track in config.tracks.items():
+        if track.matches(title):
+            return key
+    return None
+
+
+def required_years(description: str, config: TriageConfig) -> int | None:
+    """Most years of experience a required line asks for; nice-to-have lines don't count."""
+    found = []
+    for header, line in _sections(description):
+        if _optional(line, config) or _optional(header, config) or not _EXPERIENCE.search(line):
+            continue
+        found += [int(m.group(1)) for m in _YEARS.finditer(line) if int(m.group(1)) <= 20]
+    return max(found) if found else None
+
+
+def _check_track(job: TriageInput, config: TriageConfig) -> tuple[str | None, str | None]:
+    """Filter 0: is this a kind of job the profile competes for? Returns (track, failure)."""
+    if not config.tracks:
+        return None, None
+    key = track_of(job.title, config)
+    if key is None:
+        return None, "Fora das áreas do perfil"
+    track = config.tracks[key]
+    if track.blocked(job.title):
+        return key, f"Nível acima do perfil em {track.label}"
+    if job.description:
+        years = required_years(job.description, config)
+        if years is not None and years > track.max_years:
+            return key, f"Pede {years}+ anos; em {track.label} o limite é {track.max_years}"
+    return key, None
+
+
 def _travel_caveat(description: str, config: TriageConfig) -> str | None:
     for match in re.finditer(
         r"(\d{1,3})\s?%[^.\n]{0,40}travel|travel[^.\n]{0,40}?(\d{1,3})\s?%",
@@ -140,6 +186,10 @@ def triage(job: TriageInput, config: TriageConfig) -> TriageResult:
     failures: list[str] = []
     caveats: list[str] = []
 
+    track, track_failure = _check_track(job, config)
+    if track_failure:
+        failures.append(track_failure)
+
     currency_failure, currency_caveat = _check_currency(job, config)
     if currency_failure:
         failures.append(currency_failure)
@@ -164,9 +214,10 @@ def triage(job: TriageInput, config: TriageConfig) -> TriageResult:
 
     score = fit_score(job, config)
     if failures:
-        return TriageResult(Verdict.NO_GO, failures + caveats, score)
+        return TriageResult(Verdict.NO_GO, failures + caveats, score, track)
     if not job.description:
-        return TriageResult(Verdict.REVIEW, ["Sem descrição: triagem só por cargo e local"], score)
+        reason = "Sem descrição: triagem só por cargo e local"
+        return TriageResult(Verdict.REVIEW, [reason], score, track)
     if caveats:
-        return TriageResult(Verdict.GO_CAVEATS, caveats, score)
-    return TriageResult(Verdict.GO, [], score)
+        return TriageResult(Verdict.GO_CAVEATS, caveats, score, track)
+    return TriageResult(Verdict.GO, [], score, track)

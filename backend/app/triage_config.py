@@ -68,6 +68,33 @@ class Hiring(BaseModel):
     blocked_patterns: list[Pattern] = Field(default_factory=list)
 
 
+class Track(BaseModel):
+    """A kind of job the person competes for, told apart by the title.
+
+    max_years: the most experience a listing may require and still be worth
+    applying to. blocked_titles: seniority words that put the job out of reach
+    in this track (a senior developer job, a sales manager job).
+    """
+
+    label: str
+    title_patterns: list[str]
+    max_years: int
+    blocked_titles: list[str] = Field(default_factory=list)
+
+    @field_validator("title_patterns", "blocked_titles")
+    @classmethod
+    def _valid_regex(cls, value: list[str]) -> list[str]:
+        for pattern in value:
+            re.compile(pattern)
+        return value
+
+    def matches(self, title: str) -> bool:
+        return any(re.search(p, title, re.IGNORECASE) for p in self.title_patterns)
+
+    def blocked(self, title: str) -> bool:
+        return any(re.search(p, title, re.IGNORECASE) for p in self.blocked_titles)
+
+
 class Fit(BaseModel):
     families: dict[str, Weighted] = Field(default_factory=dict)
     sectors: dict[str, Weighted] = Field(default_factory=dict)
@@ -89,7 +116,12 @@ class TriageConfig(BaseModel):
     # Extra checks: become caveats, never NO-GO.
     caveats: list[Pattern] = Field(default_factory=list)
     max_travel_percent: int = 10
+    # Checked in order; the first track whose title matches decides. A job that
+    # matches none is out of profile. Empty: every title passes.
+    tracks: dict[str, Track] = Field(default_factory=dict)
     fit: Fit = Field(default_factory=Fit)
+    # Free text about the person, read by the Claude analysis (never by the rules).
+    profile: str = ""
 
 
 def config_path(explicit: str | None = None) -> Path:

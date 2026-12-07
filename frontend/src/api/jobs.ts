@@ -8,6 +8,7 @@ import type {
   JobStatus,
   Note,
   Source,
+  AiStatus,
   SyncRun,
   Verdict,
 } from './types'
@@ -54,6 +55,10 @@ export const api = {
   sync: () => request<SyncRun[]>('/api/sync', { method: 'POST' }),
 
   syncRuns: () => request<SyncRun[]>('/api/sync/runs'),
+
+  aiStatus: () => request<AiStatus>('/api/triage/ai'),
+
+  startAi: () => request<AiStatus>('/api/triage/ai', { method: 'POST' }),
 
   rerunTriage: () => request<{ jobs_triaged: number }>('/api/triage/rerun', { method: 'POST' }),
 }

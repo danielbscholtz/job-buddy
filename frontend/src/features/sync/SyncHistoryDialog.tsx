@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { History } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import type { AiStatus } from '../../api/types'
 import { api } from '../../api/jobs'
 import { Button3D } from '../../components/Button3D'
 import { DialogWindow } from '../../components/DialogWindow'
@@ -36,6 +38,25 @@ export function SyncHistoryDialog({ open, onOpenChange, onMessage }: Props) {
     onSettled: () => client.invalidateQueries({ queryKey: ['board'] }),
   })
 
+  const ai = useQuery({
+    queryKey: ['ai-status'],
+    queryFn: api.aiStatus,
+    enabled: open,
+    refetchInterval: (query) => (query.state.data?.running ? 2000 : false),
+  })
+  const startAi = useMutation({
+    mutationFn: api.startAi,
+    onSuccess: (status) => client.setQueryData(['ai-status'], status),
+    onError: (error) => onMessage(`Não deu para iniciar a análise: ${error.message}`, true),
+  })
+  // When a run ends, the verdicts changed: refresh the board once.
+  const wasRunning = useRef(false)
+  useEffect(() => {
+    const running = ai.data?.running ?? false
+    if (wasRunning.current && !running) client.invalidateQueries({ queryKey: ['board'] })
+    wasRunning.current = running
+  }, [ai.data?.running, client])
+
   const footer = (
     <div className={styles.footer}>
       <Button3D variant="secondary" disabled={rerun.isPending} onClick={() => rerun.mutate()}>
@@ -47,6 +68,9 @@ export function SyncHistoryDialog({ open, onOpenChange, onMessage }: Props) {
   return (
     <DialogWindow open={open} onOpenChange={onOpenChange} title="Coletas" footer={footer}>
       <div className={styles.body}>
+        {ai.data && (
+          <AiPanel status={ai.data} starting={startAi.isPending} onStart={() => startAi.mutate()} />
+        )}
         {runs.isPending && <p className={styles.muted}>Carregando…</p>}
         {runs.isError && <p role="alert">Não deu para carregar: {runs.error.message}</p>}
         {runs.data?.length === 0 && (
@@ -84,5 +108,46 @@ export function SyncHistoryDialog({ open, onOpenChange, onMessage }: Props) {
         )}
       </div>
     </DialogWindow>
+  )
+}
+
+function AiPanel({
+  status,
+  starting,
+  onStart,
+}: {
+  status: AiStatus
+  starting: boolean
+  onStart: () => void
+}) {
+  if (!status.enabled) {
+    return (
+      <p className={styles.aiPanel}>
+        Análise com Claude desligada. Para ligar, defina AI_TRIAGE_ENABLED=true no backend/.env (API
+        paga, cobrada à parte do plano do Claude).
+      </p>
+    )
+  }
+  return (
+    <div className={styles.aiPanel} aria-live="polite">
+      <p>
+        <strong>Análise com Claude</strong> ({status.model}):{' '}
+        {status.running
+          ? `analisando… ${status.analyzed} prontas, ${status.pending} na fila`
+          : `${status.pending} ${status.pending === 1 ? 'vaga aguardando' : 'vagas aguardando'}`}
+        {!status.running && (status.analyzed > 0 || status.failed > 0) && (
+          <>
+            {' '}
+            · última rodada: {status.analyzed} analisadas, {status.failed} com erro
+          </>
+        )}
+      </p>
+      {status.last_error && <p className={styles.error}>{status.last_error}</p>}
+      {!status.running && status.pending > 0 && (
+        <Button3D variant="secondary" disabled={starting} onClick={onStart}>
+          Analisar agora
+        </Button3D>
+      )}
+    </div>
   )
 }

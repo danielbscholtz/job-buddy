@@ -71,6 +71,25 @@ caveats:
 
 max_travel_percent: 10
 
+# Kinds of job the profile competes for, checked in this order by title.
+tracks:
+  data:
+    label: Dados
+    title_patterns: ['data analyst', 'analytics']
+    max_years: 3
+    blocked_titles: ['senior', '\blead\b']
+  customer:
+    label: Atendimento
+    title_patterns: ['customer success', 'support']
+    max_years: 5
+    blocked_titles: ['\bhead\b', 'director']
+
+# Read only by the optional Claude analysis. Write facts with evidence.
+profile: |
+  Made-up person. Data analyst, 2 years: SQL (PostgreSQL), Python (pandas), Excel.
+  Customer support, 4 years: Zendesk, onboarding of new clients.
+  English: advanced. Portuguese: native. Degree: Business Administration.
+
 fit:
   families:
     data:

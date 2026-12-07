@@ -104,9 +104,25 @@ class JobOut(BaseModel):
     is_favorite: bool
 
 
+class AiRequirement(BaseModel):
+    text: str
+    kind: str
+    required: bool
+    status: str
+    evidence: str
+
+
 class JobDetail(JobOut):
     description: str | None
     notes: list[NoteOut]
+    track: str | None
+    ai_verdict: Verdict | None
+    ai_coverage: int | None
+    ai_summary: str | None
+    ai_requirements: list[AiRequirement] | None
+    ai_model: str | None
+    ai_checked_at: UtcDatetime | None
+    ai_error: str | None
 
 
 class JobPage(BaseModel):

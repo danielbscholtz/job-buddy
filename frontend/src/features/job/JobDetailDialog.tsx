@@ -25,6 +25,7 @@ import {
   WORK_MODE_LABEL,
   shortDate,
 } from '../../labels'
+import { AiAnalysis } from './AiAnalysis'
 import styles from './JobDetailDialog.module.css'
 
 const VERDICTS: Verdict[] = ['go', 'go_caveats', 'no_go', 'review']
@@ -262,6 +263,12 @@ export function JobDetailDialog({ jobId, onClose, onError }: Props) {
                   <li key={reason}>{reason}</li>
                 ))}
               </ul>
+            </Section>
+          )}
+
+          {data.source !== 'manual' && (
+            <Section title="Análise do Claude">
+              <AiAnalysis job={data} />
             </Section>
           )}
 

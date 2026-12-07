@@ -1,0 +1,66 @@
+.analysis {
+  display: grid;
+  gap: 8px;
+}
+
+.analysis p {
+  margin: 0;
+}
+
+.headline {
+  font-size: 15px;
+}
+
+.muted {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.listTitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.list svg {
+  margin-top: 2px;
+}
+
+.met {
+  color: var(--text-primary);
+}
+
+.partial {
+  color: var(--icon-accent);
+}
+
+.missing {
+  color: var(--danger);
+}
+
+.note {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.evidence {
+  font-size: 13px;
+  color: var(--text-secondary);
+}

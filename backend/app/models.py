@@ -47,6 +47,17 @@ class Job(Base):
     verdict_reasons: Mapped[list[str]] = mapped_column(JSON, default=list)
     fit_score: Mapped[int] = mapped_column(default=0)
     verdict_override: Mapped[str | None] = mapped_column(String(20))
+    # Profile track the title falls in (config/triage.yaml), None when outside them.
+    track: Mapped[str | None] = mapped_column(String(40))
+    # Optional Claude analysis of the jobs that pass the rules. When present it
+    # decides the verdict unless the rules said NO-GO.
+    ai_verdict: Mapped[str | None] = mapped_column(String(20))
+    ai_coverage: Mapped[int | None] = mapped_column()
+    ai_summary: Mapped[str | None] = mapped_column(Text)
+    ai_requirements: Mapped[list[dict] | None] = mapped_column(JSON)
+    ai_model: Mapped[str | None] = mapped_column(String(60))
+    ai_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ai_error: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow

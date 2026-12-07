@@ -6,9 +6,10 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.domain import MANUAL_SOURCE, JobStatus
+from app.domain import MANUAL_SOURCE, JobStatus, Verdict
 from app.errors import ConflictError, NotFoundError
 from app.models import Job, SyncRun, utcnow
+from app.services.ai_triage import ai_reasons
 from app.services.collection import rejection
 from app.services.triage import TriageInput, triage
 from app.sources.base import JobCandidate, Source
@@ -48,9 +49,15 @@ def _triage_input(job: Job, candidate: JobCandidate | None = None) -> TriageInpu
 
 def _apply(job: Job, config: TriageConfig, candidate: JobCandidate | None = None) -> None:
     result = triage(_triage_input(job, candidate), config)
-    job.verdict = result.verdict
-    job.verdict_reasons = result.reasons
+    job.track = result.track
     job.fit_score = result.fit_score
+    if result.verdict != Verdict.NO_GO and job.ai_verdict:
+        # Passed the rules and Claude already read it: the analysis decides.
+        job.verdict = job.ai_verdict
+        job.verdict_reasons = ai_reasons(job.ai_requirements) + result.reasons
+    else:
+        job.verdict = result.verdict
+        job.verdict_reasons = result.reasons
 
 
 def _clean_url(url: str) -> str | None:

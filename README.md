@@ -55,6 +55,16 @@ npm run dev
 copy `backend/config/triage.example.yaml` to start. After editing it, "Refazer triagem" in
 the Coletas window scores the open listings again.
 
+The rules sort each title into a profile track (for example junior back-end development or
+finance operations), each with its own limit on the years of experience a listing may ask for.
+
+Optionally, Claude (Haiku by default) reads the listings that pass the rules and checks each
+requirement against the profile. Code turns that into a verdict: 90% of the required items
+covered is GO, 75% is GO with caveats. Tools and education never count against the person.
+It is off by default and uses the paid Claude API, billed apart from claude.ai plans: set
+`AI_TRIAGE_ENABLED=true` in `backend/.env` and sign in with `ant auth login` (or set
+`ANTHROPIC_API_KEY`). Tests never call the API.
+
 Listings from Himalayas come from its [public API](https://himalayas.app/docs/remote-jobs-api),
 link to the original posting and stay on your machine.
 
