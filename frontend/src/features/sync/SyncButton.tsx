@@ -16,9 +16,15 @@ export function SyncButton({ running, onSync }: Props) {
     )
   }
   return (
-    <button type="button" className={styles.button} onClick={onSync}>
+    <button
+      type="button"
+      className={styles.button}
+      onClick={onSync}
+      aria-label="Buscar agora"
+      title="Buscar agora"
+    >
       <RefreshCw size={14} aria-hidden />
-      Buscar agora
+      <span className={styles.text}>Buscar agora</span>
     </button>
   )
 }

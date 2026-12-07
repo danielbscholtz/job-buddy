@@ -70,12 +70,18 @@
   }
 }
 
-@media (max-width: 480px) {
+/* Narrow screens: icon only, so the menus on the left keep their room. */
+@media (max-width: 720px) {
   .button {
-    padding: 4px 8px;
+    padding: 5px 7px;
   }
 
+  .text,
   .label {
     display: none;
+  }
+
+  .track {
+    width: 56px;
   }
 }

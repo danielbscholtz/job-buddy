@@ -17,7 +17,19 @@
   display: flex;
   align-items: center;
   gap: 2px;
+}
+
+/* The left side gives way; the right side (search, theme, clock) never shrinks,
+   so the two can never overlap. */
+.left {
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
+}
+
+.right {
+  flex: 0 0 auto;
+  gap: 4px;
 }
 
 .brand {
@@ -27,6 +39,7 @@
 }
 
 .trigger {
+  flex-shrink: 0;
   padding: 4px 10px;
   background: transparent;
   border: 0;
@@ -111,8 +124,13 @@
     padding: 4px 6px;
   }
 
-  .right {
-    gap: 4px;
-    flex-shrink: 0;
+  .clock {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .brand {
+    display: none;
   }
 }
