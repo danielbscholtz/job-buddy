@@ -36,6 +36,7 @@ export function card(overrides: Partial<BoardCard> = {}): BoardCard {
     verdict: 'go',
     caveat: null,
     fit_score: 5,
+    match: null,
     published_at: '2026-12-01T10:00:00Z',
     applied_at: null,
     days_since_applied: null,

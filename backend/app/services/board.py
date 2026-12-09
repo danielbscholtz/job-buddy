@@ -75,9 +75,14 @@ def _column_query(spec: ColumnSpec, filters: BoardFilters) -> Select[tuple[Job]]
 
 def _ordered(spec: ColumnSpec, query: Select[tuple[Job]]) -> Select[tuple[Job]]:
     if spec.key == "found":
-        # GO first, then GO with caveats, then to review; best fit first within each.
+        # GO first, then GO with caveats, then to review; within each, the highest share
+        # of requirements met (Claude's analysis) first, then the keyword fit.
         return query.order_by(
-            _verdict_rank, Job.fit_score.desc(), Job.published_at.desc(), Job.id.desc()
+            _verdict_rank,
+            Job.ai_coverage.desc().nulls_last(),
+            Job.fit_score.desc(),
+            Job.published_at.desc(),
+            Job.id.desc(),
         )
     return query.order_by(Job.status_changed_at.desc(), Job.id.desc())
 
@@ -96,6 +101,7 @@ def _card(job: Job, pending_ids: set[int]) -> BoardCard:
         verdict=verdict,
         caveat=caveat,
         fit_score=job.fit_score,
+        match=job.ai_coverage,
         published_at=job.published_at,
         applied_at=job.applied_at,
         days_since_applied=(date.today() - job.applied_at).days if job.applied_at else None,

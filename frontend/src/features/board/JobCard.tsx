@@ -72,6 +72,14 @@ export function JobCard({
       {showVerdict && (
         <p className={`${styles.verdict} ${styles[card.verdict]}`}>
           {VERDICT_LABEL[card.verdict]}
+          {card.match !== null && (
+            <span
+              className={styles.match}
+              title={`${card.match}% dos requisitos obrigatórios atendidos (análise do Claude)`}
+            >
+              {card.match}%<span className="visually-hidden"> dos requisitos atendidos</span>
+            </span>
+          )}
           {card.caveat && <span className={styles.caveat}> · {card.caveat}</span>}
         </p>
       )}

@@ -141,6 +141,8 @@ class BoardCard(BaseModel):
     verdict: Verdict
     caveat: str | None
     fit_score: int
+    # Share of the required items Claude found in the profile, 0-100; None if not analyzed.
+    match: int | None
     published_at: UtcDatetime
     applied_at: date | None
     days_since_applied: int | None

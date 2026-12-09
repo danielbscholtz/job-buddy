@@ -16,6 +16,7 @@ export type BoardCard = {
   verdict: Verdict
   caveat: string | null
   fit_score: number
+  match: number | null
   published_at: string
   applied_at: string | null
   days_since_applied: number | null
@@ -75,7 +76,8 @@ export type JobDetail = {
 
 export type AiRequirement = {
   text: string
-  kind: 'experience' | 'skill' | 'tool' | 'education' | 'certification' | 'language' | 'trait' | 'other'
+  kind:
+    'experience' | 'skill' | 'tool' | 'education' | 'certification' | 'language' | 'trait' | 'other'
   required: boolean
   status: 'met' | 'partial' | 'missing'
   evidence: string

@@ -11,7 +11,7 @@ describe('board', () => {
       'GET /api/board': () =>
         jsonResponse(
           board({
-            found: [card({ verdict: 'go_caveats', caveat: 'Pede diploma em TI' })],
+            found: [card({ verdict: 'go_caveats', caveat: 'Pede diploma em TI', match: 88 })],
             applied: [card({ id: 2, title: 'Payroll Specialist', days_since_applied: 3 })],
           }),
         ),
@@ -22,6 +22,7 @@ describe('board', () => {
     const found = await screen.findByRole('region', { name: 'Vagas encontradas' })
     expect(within(found).getByText('Treasury Analyst')).toBeInTheDocument()
     expect(within(found).getByText(/Pede diploma em TI/)).toBeInTheDocument()
+    expect(within(found).getByTitle(/88% dos requisitos obrigatórios/)).toBeInTheDocument()
     expect(within(column('Aplicações')).getByText('aplicada há 3 dias')).toBeInTheDocument()
     expect(within(column('Entrevista')).getByText('Nenhuma entrevista marcada')).toBeInTheDocument()
   })

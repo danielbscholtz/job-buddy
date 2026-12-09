@@ -49,9 +49,31 @@ def test_found_orders_by_verdict_then_fit_and_hides_no_go(client, make_job, db_s
     ]
     assert found["total"] == 4
     assert found["cards"][2]["caveat"] == "Pede diploma em TI"
+    assert found["cards"][0]["match"] is None
 
     with_no_go = _column(client.get("/api/board?show_no_go=true").json(), "found")
     assert with_no_go["cards"][-1]["id"] == no_go["id"]
+
+
+def test_found_puts_the_highest_match_first_within_a_verdict(client, make_job, db_session):
+    unchecked = make_job(title="Not analyzed")
+    low = make_job(title="Low match")
+    high = make_job(title="High match")
+    caveats = make_job(title="Caveats")
+    _set(db_session, unchecked["id"], verdict="go", fit_score=9)
+    _set(db_session, low["id"], verdict="go", ai_coverage=90)
+    _set(db_session, high["id"], verdict="go", ai_coverage=100)
+    _set(db_session, caveats["id"], verdict="go_caveats", ai_coverage=88)
+
+    found = _column(client.get("/api/board").json(), "found")
+
+    assert [c["id"] for c in found["cards"]] == [
+        high["id"],
+        low["id"],
+        unchecked["id"],
+        caveats["id"],
+    ]
+    assert [c["match"] for c in found["cards"]] == [100, 90, None, 88]
 
 
 def test_manual_override_wins_over_triage(client, make_job, db_session):

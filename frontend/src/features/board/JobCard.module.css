@@ -54,6 +54,15 @@
   letter-spacing: 0.02em;
 }
 
+/* Share of required items met, next to the verdict. */
+.match {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
 .go {
   color: var(--text-primary);
 }
