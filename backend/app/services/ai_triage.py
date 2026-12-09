@@ -44,9 +44,13 @@ For each requirement:
 
 Then:
 - competitive: true when this person has a real chance against other applicants: they
-  meet the core of the job, its seniority fits their track, and nothing central to the
-  job is missing. Follow the profile's own rules for judging fit.
-- summary: one or two sentences in Brazilian Portuguese explaining the decision.
+  meet the core of the job and nothing central to the job is missing. Seniority fits
+  when the job asks for no more experience than the profile has in that track; asking
+  for less is fine, and being over-qualified is never a reason to say false. Missing
+  tools, software or education never make it false. Follow the profile's own rules
+  for judging fit.
+- summary: one or two sentences in Brazilian Portuguese explaining the decision. Refer to
+  the person as "o perfil" or "a pessoa", never by a gendered word.
 
 Do not invent experience. Do not count a missing tool or a degree in another related
 field as a reason to rule the job out.

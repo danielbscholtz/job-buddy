@@ -4,8 +4,23 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.config import settings
 from app.db import Base, get_db, make_engine
 from app.main import app
+from app.routers import sync as sync_router
+from app.services import ai_triage
+
+
+@pytest.fixture(autouse=True)
+def no_real_claude(monkeypatch):
+    """Tests never read the developer's .env for Claude, never call the paid API."""
+    monkeypatch.setattr(settings, "ai_triage_enabled", False)
+    monkeypatch.setattr(settings, "anthropic_api_key", None)
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("A test tried to create a real Claude client")
+
+    monkeypatch.setattr(ai_triage, "make_analyzer", refuse)
 
 
 @pytest.fixture
@@ -27,6 +42,8 @@ def client(db_session) -> Iterator[TestClient]:
             db.close()
 
     app.dependency_overrides[get_db] = _get_db
+    # Background analysis must write to the test database, never the real one.
+    app.dependency_overrides[sync_router.get_session_factory] = lambda: db_session
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
