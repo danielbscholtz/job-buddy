@@ -1,5 +1,12 @@
-# Example triage rules with a made-up profile. Copy to config/triage.yaml
-# (ignored by Git) and write your own. Patterns are case-insensitive regexes.
+# Generic template for the triage rules, with a made-up person.
+#
+# To use your own profile:
+#   cp config/triage.example.yaml config/triage.yaml
+# then edit config/triage.yaml. That file is ignored by Git and a pre-commit
+# hook refuses it, so your profile stays on your machine. While it does not
+# exist, the app uses this template.
+#
+# Patterns are case-insensitive regular expressions.
 
 search:
   # One Himalayas search per term (country=Brazil, which includes worldwide jobs).
@@ -84,11 +91,26 @@ tracks:
     max_years: 5
     blocked_titles: ['\bhead\b', 'director']
 
-# Read only by the optional Claude analysis. Write facts with evidence.
+# Read only by the optional Claude analysis (sent to the Claude API when it is on).
+# Write facts with evidence, one block per track, and the rules for judging fit.
 profile: |
-  Made-up person. Data analyst, 2 years: SQL (PostgreSQL), Python (pandas), Excel.
-  Customer support, 4 years: Zendesk, onboarding of new clients.
-  English: advanced. Portuguese: native. Degree: Business Administration.
+  Location: <city, country>; looking for <remote / hybrid> roles open to <country>.
+
+  Track "data" - Data analysis: junior, competes for roles asking up to 3 years.
+  - <Job title, company, years>: <what you did, with tools and results>.
+  - Skills: SQL (PostgreSQL), Python (pandas), Excel.
+
+  Track "customer" - Customer support and success: 4 years.
+  - <Job title, company, years>: Zendesk, onboarding of new clients.
+
+  Education: <degree, school, year>.
+  Certifications: <none, or the list>.
+  Languages: <language: level>.
+
+  Rules for judging fit:
+  - A missing tool never makes the person unfit.
+  - A related degree meets a degree requirement.
+  - A certification counts only when the listing says it is mandatory.
 
 fit:
   families:

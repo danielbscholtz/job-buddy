@@ -4,3 +4,11 @@ repos:
     rev: v8.30.1
     hooks:
       - id: gitleaks
+  # Personal files stay on this machine even if someone runs `git add -f`.
+  - repo: local
+    hooks:
+      - id: no-personal-files
+        name: Block personal profile and .env files
+        entry: Personal file, keep it out of Git
+        language: fail
+        files: '(^|/)(triage\.yaml|\.env)$'

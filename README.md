@@ -75,7 +75,13 @@ cd backend && uv run pytest && uv run ruff check . && uv run ruff format --check
 cd frontend && npm test && npm run lint && npm run build
 ```
 
-Secrets are blocked before each commit by gitleaks: run `pre-commit install` once after cloning.
+Run `pre-commit install` once after cloning. Before each commit, gitleaks blocks secrets and
+another hook refuses personal files.
+
+Personal data never goes in the repository. Your profile lives in `backend/config/triage.yaml`
+and your Claude credential in `backend/.env` or in `ant auth login`; Git ignores both files and
+the hook refuses them. The repository only ships generic templates: `triage.example.yaml` and
+`.env.example`.
 
 ## License
 
