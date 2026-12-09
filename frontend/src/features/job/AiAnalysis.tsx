@@ -12,6 +12,7 @@ const STATUS = {
 const KIND_NOTE: Partial<Record<AiRequirement['kind'], string>> = {
   tool: 'ferramenta, não conta',
   education: 'formação, não conta',
+  trait: 'comportamental, não conta',
 }
 
 /** Claude's requirement-by-requirement reading of the job against the profile. */

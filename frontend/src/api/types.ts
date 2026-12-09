@@ -75,7 +75,7 @@ export type JobDetail = {
 
 export type AiRequirement = {
   text: string
-  kind: 'experience' | 'skill' | 'tool' | 'education' | 'certification' | 'language' | 'other'
+  kind: 'experience' | 'skill' | 'tool' | 'education' | 'certification' | 'language' | 'trait' | 'other'
   required: boolean
   status: 'met' | 'partial' | 'missing'
   evidence: string

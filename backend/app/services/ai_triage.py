@@ -25,7 +25,7 @@ from app.models import Job, utcnow
 GO_COVERAGE = 90
 CAVEATS_COVERAGE = 75
 # Kinds of requirement that never count against the person.
-NEVER_BLOCKING = {"tool", "education"}
+NEVER_BLOCKING = {"tool", "education", "trait"}
 MAX_DESCRIPTION_CHARS = 30_000
 
 SYSTEM_PROMPT = """You screen job listings for one person, described in the profile below.
@@ -36,7 +36,9 @@ For each requirement:
 - kind: experience (years or kind of past work), skill (an ability or domain knowledge),
   tool (a named software, language or platform), education (a degree or field of study),
   certification (a named professional certification or license), language (spoken
-  language), other.
+  language), trait (a soft skill, personal quality or work arrangement: communication,
+  proactivity, autonomy, organization, remote work, schedule, equipment, contract
+  type), other.
 - required: false when the listing marks it as nice to have, preferred, a plus, a bonus,
   or similar; true otherwise.
 - status: met, partial or missing, judged only from facts in the profile.
@@ -52,8 +54,10 @@ Then:
 - summary: one or two sentences in Brazilian Portuguese explaining the decision. Refer to
   the person as "o perfil" or "a pessoa", never by a gendered word.
 
-Do not invent experience. Do not count a missing tool or a degree in another related
-field as a reason to rule the job out.
+Coursework, internships and portfolio projects in the profile are evidence: they meet
+skills they show and the experience a junior role asks for. A trait is met unless the
+profile contradicts it. Do not invent experience. Do not count a missing tool or a
+degree in another related field as a reason to rule the job out.
 
 <profile>
 {profile}
@@ -62,7 +66,9 @@ field as a reason to rule the job out.
 
 class Requirement(BaseModel):
     text: str
-    kind: Literal["experience", "skill", "tool", "education", "certification", "language", "other"]
+    kind: Literal[
+        "experience", "skill", "tool", "education", "certification", "language", "trait", "other"
+    ]
     required: bool
     status: Literal["met", "partial", "missing"]
     evidence: str
