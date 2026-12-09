@@ -142,3 +142,10 @@ def test_required_years_ignores_company_age():
 
     assert required_years("We were founded 10 years ago.", CONFIG) is None
     assert required_years("- 3 anos de experiência com folha", CONFIG) == 3
+
+
+def test_discarded_title_is_no_go_on_rerun():
+    """Jobs saved before a title was added to discard_titles fall out on the next triage."""
+    result = triage(job(title="Estágio em Data Analytics"), CONFIG)
+    assert result.verdict == Verdict.NO_GO
+    assert "Cargo descartado pelas regras da coleta" in result.reasons

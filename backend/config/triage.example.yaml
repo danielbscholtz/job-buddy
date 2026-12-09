@@ -24,6 +24,9 @@ collection:
     - '\bvp\b'
     - '\bvice president\b'
     - '\bprincipal\b'
+    - '\best[aá]gi'
+    - '\bintern(ship)?\b'
+    - '\btrainee\b'
   languages: [en, pt]
   max_age_days: 30
 

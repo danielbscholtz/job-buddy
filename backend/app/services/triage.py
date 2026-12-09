@@ -186,6 +186,9 @@ def triage(job: TriageInput, config: TriageConfig) -> TriageResult:
     failures: list[str] = []
     caveats: list[str] = []
 
+    if any(re.search(p, job.title, re.IGNORECASE) for p in config.collection.discard_titles):
+        failures.append("Cargo descartado pelas regras da coleta")
+
     track, track_failure = _check_track(job, config)
     if track_failure:
         failures.append(track_failure)
