@@ -1,5 +1,5 @@
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -189,3 +189,23 @@ def test_dates_go_out_with_timezone(sync_client):
     sync_client.post("/api/sync")
     run = sync_client.get("/api/sync/runs").json()[0]
     assert run["started_at"].endswith("Z") or run["started_at"].endswith("+00:00")
+
+
+def test_old_jobs_age_out_of_found(db_session):
+    """The source lists jobs for weeks after they close, so old ones leave Encontradas."""
+    with db_session() as db:
+        sync_service.run_sync(db, {"himalayas": himalayas()}, CONFIG, now=NOW)
+        jobs = db.query(Job).all()
+        assert len(jobs) >= 2
+        for job in jobs:
+            job.verdict = "go"
+        old, fresh = jobs[0], jobs[1:]
+        old.published_at = NOW - timedelta(days=CONFIG.collection.max_age_days + 1)
+        for job in fresh:
+            job.published_at = NOW - timedelta(days=1)
+        db.commit()
+
+        assert sync_service.age_out(db, CONFIG, NOW) == 1
+        assert old.verdict == "no_go"
+        assert old.verdict_reasons[0].startswith("Publicada há mais de")
+        assert all(job.verdict != "no_go" for job in fresh)

@@ -1,7 +1,7 @@
 """Runs the sources: fetch, filter, save new jobs once, triage them, log each run."""
 
 import threading
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -139,7 +139,9 @@ def run_sync(
         raise ConflictError("Já existe uma coleta em andamento")
     try:
         chosen = [sources[only]] if only else list(sources.values())
-        return [_run_one(db, source, config, now) for source in chosen]
+        runs = [_run_one(db, source, config, now) for source in chosen]
+        age_out(db, config, now)
+        return runs
     finally:
         _lock.release()
 
@@ -159,5 +161,27 @@ def rerun_triage(db: Session, config: TriageConfig) -> int:
     ).all()
     for job in jobs:
         _apply(job, config)
+    db.commit()
+    age_out(db, config)
+    return len(jobs)
+
+
+def age_out(db: Session, config: TriageConfig, now: datetime | None = None) -> int:
+    """Collected jobs still in Encontradas past max_age_days become NO-GO: the source
+    keeps listing them for weeks, but many have already closed at the company."""
+    days = config.collection.max_age_days
+    cutoff = (now or utcnow()) - timedelta(days=days)
+    reason = f"Publicada há mais de {days} dias (pode estar encerrada)"
+    jobs = db.scalars(
+        select(Job).where(
+            Job.status == JobStatus.NEW,
+            Job.source != MANUAL_SOURCE,
+            Job.published_at < cutoff,
+            Job.verdict != Verdict.NO_GO,
+        )
+    ).all()
+    for job in jobs:
+        job.verdict = Verdict.NO_GO
+        job.verdict_reasons = [reason, *(job.verdict_reasons or [])]
     db.commit()
     return len(jobs)

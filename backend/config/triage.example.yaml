@@ -74,6 +74,8 @@ relocation:
 
 # Become caveats, never NO-GO.
 caveats:
+  - reason: 'Vaga via recrutadora: empresa final não informada'
+    patterns: ['\bour client\b(?!s)', 'one of our clients', '\bnoss[oa] cliente\b', 'interview with the client', 'contracted by an? [\w ]{0,30}client']
   - reason: Menciona trabalho presencial ou híbrido
     patterns: ['\bpresencia(l|is)\b', '\bh[ií]brid[oa]s?\b', '\bhybrid\b', '\bon-?site\b', '\bin-office\b']
   - reason: Exige diploma específico

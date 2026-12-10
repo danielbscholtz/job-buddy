@@ -161,3 +161,9 @@ def test_onsite_or_hybrid_is_a_caveat():
 def test_caveats_read_the_title_too():
     result = triage(job(title="Data Analyst | Remoto, Híbrido ou Presencial"), CONFIG)
     assert "Menciona trabalho presencial ou híbrido" in result.reasons
+
+
+def test_recruiter_listing_is_a_caveat():
+    description = ENGLISH + " Our client is a fast-growing fintech."
+    result = triage(job(description=description), CONFIG)
+    assert "Vaga via recrutadora: empresa final não informada" in result.reasons
