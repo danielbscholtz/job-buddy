@@ -58,7 +58,7 @@ SOURCES: tuple[tuple[str, str, bool], ...] = (
     ("empresas", "Empresas salvas", True),
     ("gupy", "Gupy", True),
     ("weworkremotely", "We Work Remotely", True),
-    ("linkedin", "LinkedIn", False),
-    ("glassdoor", "Glassdoor", False),
-    ("indeed", "Indeed", False),
+    ("linkedin", "LinkedIn", True),
+    ("glassdoor", "Glassdoor", True),
+    ("indeed", "Indeed", True),
 )

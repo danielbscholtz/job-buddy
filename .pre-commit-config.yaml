@@ -11,4 +11,4 @@ repos:
         name: Block personal profile and .env files
         entry: Personal file, keep it out of Git
         language: fail
-        files: '(^|/)(triage\.yaml|\.env)$'
+        files: '(^|/)(triage\.yaml|\.env|credentials\.json|token\.json)$'

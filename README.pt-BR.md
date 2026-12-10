@@ -5,7 +5,7 @@
 App local que reúne vagas de várias fontes num só lugar, guarda cada vaga uma única vez e acompanha
 cada candidatura num quadro kanban.
 
-> Em construção. As etapas 1 a 5 de 8 estão prontas: o esqueleto, o banco e a API, o quadro kanban com o tema desktop retrô, a primeira fonte (Himalayas) com triagem automática, e mais fontes (Gupy, We Work Remotely, sites das empresas salvas) com coleta automática.
+> Em construção. As etapas 1 a 6 de 8 estão prontas: o esqueleto, o banco e a API, o quadro kanban com o tema desktop retrô, a primeira fonte (Himalayas) com triagem automática, e mais fontes (Gupy, We Work Remotely, sites das empresas salvas) com coleta automática, e os alertas de vaga do Gmail (LinkedIn, Glassdoor, Indeed).
 
 ## O que ele vai fazer
 
@@ -73,6 +73,28 @@ desligado e usa a API paga do Claude, cobrada à parte dos planos do claude.ai: 
 
 As vagas da Himalayas vêm da [API pública](https://himalayas.app/docs/remote-jobs-api),
 apontam para o anúncio original e ficam só na sua máquina.
+
+
+## Alertas do Gmail (LinkedIn, Glassdoor, Indeed)
+
+Esses sites não têm API pública de busca, então o app lê os e-mails de alerta de vaga
+que eles mandam. O acesso é só de leitura (`gmail.readonly`), o app nunca vê a sua senha,
+o token fica no cofre do sistema (keyring), nunca em arquivo, e as buscas pedem só os
+remetentes dos alertas. Os alertas trazem cargo, empresa e local, sem descrição, então
+essas vagas são triadas por cargo e local.
+
+Configuração, uma vez, na sua própria conta Google:
+
+1. Em console.cloud.google.com, crie um projeto e ative a Gmail API.
+2. Em "Google Auth Platform", configure a tela de consentimento (Externo), adicione o
+   escopo `gmail.readonly` e o seu endereço como usuário de teste. Em "Testing" o login
+   dura 7 dias; publicar ("In production", sem verificação) tira esse limite e mostra um
+   aviso de app não verificado no primeiro login.
+3. Crie um cliente OAuth do tipo "Desktop app", baixe o JSON e salve como
+   `backend/credentials.json` (ignorado pelo Git).
+4. Entre: `cd backend && uv run python -m app.gmail login`. Abre uma página do Google no
+   navegador. `uv run python -m app.gmail status` confere e `logout` apaga o token;
+   revogue o acesso em myaccount.google.com/permissions.
 
 ## Verificações
 

@@ -5,7 +5,7 @@
 A local app that gathers job listings from several sources in one place, stores each listing once,
 and tracks every application on a kanban board.
 
-> Work in progress. Steps 1 to 5 of 8 are done: the skeleton, the database and API, the kanban board with the retro desktop theme, the first source (Himalayas) with automatic triage, and more sources (Gupy, We Work Remotely, saved companies' careers sites) with automatic collection.
+> Work in progress. Steps 1 to 6 of 8 are done: the skeleton, the database and API, the kanban board with the retro desktop theme, the first source (Himalayas) with automatic triage, and more sources (Gupy, We Work Remotely, saved companies' careers sites) with automatic collection, and the Gmail job alerts (LinkedIn, Glassdoor, Indeed).
 
 ## What it will do
 
@@ -73,6 +73,28 @@ It is off by default and uses the paid Claude API, billed apart from claude.ai p
 
 Listings from Himalayas come from its [public API](https://himalayas.app/docs/remote-jobs-api),
 link to the original posting and stay on your machine.
+
+
+## Gmail alerts (LinkedIn, Glassdoor, Indeed)
+
+These sites have no public search API, so the app reads the job alert emails they
+send you. Access is read-only (`gmail.readonly`), the app never sees your password,
+the token is kept in the system keyring (never in a file), and the searches only ask
+for the alert senders. Alerts carry title, company and place, with no description, so
+these jobs are triaged by title and place.
+
+One-time setup, in your own Google account:
+
+1. At console.cloud.google.com, create a project and enable the Gmail API.
+2. In "Google Auth Platform", set up the consent screen (External), add the
+   `gmail.readonly` scope and add your address as a test user. In "Testing" the login
+   lasts 7 days; publishing it ("In production", unverified) removes that limit and
+   shows an "unverified app" warning on the first login.
+3. Create an OAuth client of type "Desktop app", download the JSON and save it as
+   `backend/credentials.json` (ignored by Git).
+4. Sign in: `cd backend && uv run python -m app.gmail login`. A Google page opens in the
+   browser. `uv run python -m app.gmail status` checks it and `logout` removes the token;
+   revoke the access at myaccount.google.com/permissions.
 
 ## Checks
 

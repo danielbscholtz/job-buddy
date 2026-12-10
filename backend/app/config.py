@@ -15,6 +15,15 @@ class Settings(BaseSettings):
     triage_config: str | None = None
     # Pause between requests to the same source, to respect its rate limits.
     sync_request_delay: float = 2.0
+    # Gmail alerts: the OAuth client downloaded from Google Cloud (never committed)
+    # and the senders searched for each site.
+    gmail_client_secrets: str = "credentials.json"
+    gmail_linkedin_senders: list[str] = [
+        "jobalerts-noreply@linkedin.com",
+        "jobs-noreply@linkedin.com",
+    ]
+    gmail_glassdoor_senders: list[str] = ["noreply@glassdoor.com"]
+    gmail_indeed_senders: list[str] = ["donotreply@jobalert.indeed.com", "alert@indeed.com"]
     # Automatic collection from every active source; 0 turns it off.
     sync_interval_hours: float = 4
     cors_origins: list[str] = ["http://127.0.0.1:5173"]
