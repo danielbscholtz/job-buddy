@@ -11,6 +11,7 @@ from app.errors import ConflictError, NotFoundError
 from app.models import Job, SyncRun, utcnow
 from app.services.ai_triage import ai_reasons, combined_verdict
 from app.services.collection import rejection
+from app.services.company_sites import SiteReader, SiteState, make_reader, state_of
 from app.services.triage import ALWAYS_GO_REASON, TriageInput, triage
 from app.sources.base import JobCandidate, Source
 from app.triage_config import TriageConfig
@@ -169,22 +170,47 @@ def rerun_triage(db: Session, config: TriageConfig) -> int:
     return len(jobs)
 
 
-def age_out(db: Session, config: TriageConfig, now: datetime | None = None) -> int:
+def age_out(
+    db: Session,
+    config: TriageConfig,
+    now: datetime | None = None,
+    read_site: SiteReader | None = None,
+) -> int:
     """Collected jobs still in Encontradas past max_age_days become NO-GO: the source
-    keeps listing them for weeks, but many have already closed at the company."""
+    keeps listing them for weeks, but many have already closed at the company.
+
+    For the companies in collection.company_sites the age does not count: their own
+    site is read instead, and only a job no longer there becomes NO-GO.
+    """
     days = config.collection.max_age_days
     cutoff = (now or utcnow()) - timedelta(days=days)
-    reason = f"Publicada há mais de {days} dias (pode estar encerrada)"
     jobs = db.scalars(
         select(Job).where(
             Job.status == JobStatus.NEW,
             Job.source != MANUAL_SOURCE,
-            Job.published_at < cutoff,
             Job.verdict != Verdict.NO_GO,
         )
     ).all()
+    if config.collection.company_sites and read_site is None:
+        read_site = make_reader()
+    changed = 0
     for job in jobs:
+        site = config.collection.site_for(job.company)
+        if site is not None:
+            if state_of(job.title, read_site(site)) != SiteState.CLOSED:
+                continue
+            reason = "Não está mais no site da empresa"
+        elif _as_utc(job.published_at) < cutoff:
+            reason = f"Publicada há mais de {days} dias (pode estar encerrada)"
+        else:
+            continue
         job.verdict = Verdict.NO_GO
         job.verdict_reasons = [reason, *(job.verdict_reasons or [])]
+        changed += 1
     db.commit()
-    return len(jobs)
+    return changed
+
+
+def _as_utc(value: datetime) -> datetime:
+    """SQLite gives back naive datetimes; they are UTC."""
+    return value if value.tzinfo else value.replace(tzinfo=UTC)

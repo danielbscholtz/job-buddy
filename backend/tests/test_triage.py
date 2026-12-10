@@ -174,3 +174,19 @@ def test_always_go_title_wins_over_failures_but_not_discards():
     assert triage(job(title="Junior Data Analyst", description=long_ask), CONFIG).verdict == "go"
     assert triage(job(title="Data Analyst", description=long_ask), CONFIG).verdict == "no_go"
     assert triage(job(title="Junior Data Analyst Intern"), CONFIG).verdict == "no_go"
+
+
+def test_old_listing_of_a_checked_company_is_still_collected():
+    config = CONFIG.model_copy(deep=True)
+    old = datetime.now(UTC) - timedelta(days=config.collection.max_age_days + 5)
+    candidate = JobCandidate(
+        external_id="1",
+        title="Data Analyst",
+        company="Example Co",
+        url="https://jobs.example.com/1",
+        published_at=old,
+        description="We need a data analyst for reports.",
+    )
+    assert rejection(candidate, config, datetime.now(UTC)) is None
+    config.collection.company_sites = []
+    assert rejection(candidate, config, datetime.now(UTC)) == "antiga"

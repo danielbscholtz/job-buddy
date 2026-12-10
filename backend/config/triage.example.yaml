@@ -29,6 +29,9 @@ collection:
     - '\btrainee\b'
   languages: [en, pt]
   max_age_days: 30
+  # Companies whose careers site is checked instead of max_age_days (optional).
+  company_sites:
+    - {company: Example Co, url: 'https://jobs.ashbyhq.com/example-co'}
 
 # Date the person can start working from the place they will live.
 move_date: 2027-01-01

@@ -16,7 +16,8 @@ def rejection(candidate: JobCandidate, config: TriageConfig, now: datetime) -> s
             return "cargo"
     if candidate.expires_at is not None and candidate.expires_at < now:
         return "expirada"
-    if candidate.published_at < now - timedelta(days=rules.max_age_days):
+    too_old = candidate.published_at < now - timedelta(days=rules.max_age_days)
+    if too_old and rules.site_for(candidate.company) is None:
         return "antiga"
     language = detect_language(" ".join(filter(None, [candidate.title, candidate.description])))
     if language is not None and language not in rules.languages:

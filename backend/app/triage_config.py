@@ -52,6 +52,22 @@ class Collection(BaseModel):
     discard_titles: list[str] = Field(default_factory=list)
     languages: list[str] = Field(default_factory=lambda: ["en", "pt"])
     max_age_days: int = 30
+    # Companies whose own careers site is checked instead of max_age_days.
+    company_sites: list["CompanySite"] = Field(default_factory=list)
+
+    def site_for(self, company: str) -> "CompanySite | None":
+        name = company.strip().casefold()
+        return next((s for s in self.company_sites if s.company.casefold() == name), None)
+
+
+class CompanySite(BaseModel):
+    """A company's careers site. board names its public job board when the site
+    itself is drawn by script: ashby:<slug>, greenhouse:<slug> or lever:<slug>.
+    Without board, the job boards are read from the url, or else the page text."""
+
+    company: str
+    url: str
+    board: str | None = None
 
 
 class Currency(BaseModel):
