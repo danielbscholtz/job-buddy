@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     triage_config: str | None = None
     # Pause between requests to the same source, to respect its rate limits.
     sync_request_delay: float = 2.0
+    # Automatic collection from every active source; 0 turns it off.
+    sync_interval_hours: float = 4
     cors_origins: list[str] = ["http://127.0.0.1:5173"]
     # Optional Claude analysis of jobs that pass the rules (paid API, off by default).
     ai_triage_enabled: bool = False

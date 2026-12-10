@@ -5,7 +5,7 @@
 App local que reúne vagas de várias fontes num só lugar, guarda cada vaga uma única vez e acompanha
 cada candidatura num quadro kanban.
 
-> Em construção. As etapas 1 a 4 de 8 estão prontas: o esqueleto, o banco e a API, o quadro kanban com o tema desktop retrô, e a primeira fonte (Himalayas) com triagem automática.
+> Em construção. As etapas 1 a 5 de 8 estão prontas: o esqueleto, o banco e a API, o quadro kanban com o tema desktop retrô, a primeira fonte (Himalayas) com triagem automática, e mais fontes (Gupy, We Work Remotely, sites das empresas salvas) com coleta automática.
 
 ## O que ele vai fazer
 
@@ -54,6 +54,12 @@ vez só (por fonte e id), filtrada (cargo, idioma, prazo) e avaliada pelas regra
 `backend/config/triage.yaml`. Esse arquivo tem um perfil pessoal e fica fora do Git: copie
 `backend/config/triage.example.yaml` para começar. Depois de editar, "Refazer triagem" na
 janela Coletas avalia de novo as vagas abertas.
+
+Com o backend aberto, ele também coleta de todas as fontes ativas a cada 4 horas
+(`SYNC_INTERVAL_HOURS` no `backend/.env`; 0 desliga) e, ao abrir, recupera o atraso se a última
+coleta for mais antiga que isso. Fontes: Himalayas (API pública), Gupy (vagas remotas da página
+pública de busca), We Work Remotely (feeds RSS por categoria) e os sites de carreira listados em
+`collection.company_sites` (APIs do Ashby, Greenhouse e Lever).
 
 As regras encaixam cada cargo numa trilha do perfil (por exemplo desenvolvimento back-end
 júnior ou operações financeiras), cada uma com seu limite de anos de experiência pedidos.

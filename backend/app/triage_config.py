@@ -44,6 +44,8 @@ class Weighted(BaseModel):
 class Search(BaseModel):
     himalayas: list[str] = Field(default_factory=list)
     gupy: list[str] = Field(default_factory=list)
+    # We Work Remotely category feeds, e.g. remote-management-and-finance-jobs.
+    weworkremotely: list[str] = Field(default_factory=list)
 
 
 class Collection(BaseModel):

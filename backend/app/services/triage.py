@@ -86,7 +86,14 @@ def _blocked_place(job: TriageInput, accepted: list[str], blocked: list[str]) ->
     foreign countries only. Needed on re-triage, which no longer has the source's
     location_restrictions."""
     location = split_places(job.location)
-    places = location + split_places(job.title)[1:]
+    in_title = split_places(job.title)[1:]
+    # A country in the title is narrower than a region in the location:
+    # "Engineer (Mexico)" listed for "Latin America" is a job for Mexico.
+    if not any(names(in_title, region) for region in accepted):
+        country = next((p for p in in_title if p in FOREIGN_PLACES), None)
+        if country:
+            return country.title()
+    places = location + in_title
     if any(names(places, region) for region in accepted):
         return None
     country = next((c for c in blocked if names(places, c)), None)

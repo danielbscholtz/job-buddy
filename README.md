@@ -5,7 +5,7 @@
 A local app that gathers job listings from several sources in one place, stores each listing once,
 and tracks every application on a kanban board.
 
-> Work in progress. Steps 1 to 4 of 8 are done: the skeleton, the database and API, the kanban board with the retro desktop theme, and the first source (Himalayas) with automatic triage.
+> Work in progress. Steps 1 to 5 of 8 are done: the skeleton, the database and API, the kanban board with the retro desktop theme, the first source (Himalayas) with automatic triage, and more sources (Gupy, We Work Remotely, saved companies' careers sites) with automatic collection.
 
 ## What it will do
 
@@ -54,6 +54,12 @@ npm run dev
 `backend/config/triage.yaml`. That file holds a personal profile and is ignored by Git:
 copy `backend/config/triage.example.yaml` to start. After editing it, "Refazer triagem" in
 the Coletas window scores the open listings again.
+
+While the backend is running it also collects from every active source every 4 hours
+(`SYNC_INTERVAL_HOURS` in `backend/.env`, 0 turns it off); on start it catches up if the last
+run is older than that. Sources: Himalayas (public API), Gupy (remote jobs from the public
+search page), We Work Remotely (category RSS feeds) and the careers sites listed in
+`collection.company_sites` (Ashby, Greenhouse and Lever APIs).
 
 The rules sort each title into a profile track (for example junior back-end development or
 finance operations), each with its own limit on the years of experience a listing may ask for.

@@ -46,6 +46,8 @@ def client(db_session) -> Iterator[TestClient]:
             db.close()
 
     app.dependency_overrides[get_db] = _get_db
+    # No automatic collection while testing.
+    settings.sync_interval_hours = 0
     # The fictional example profile, never the developer's own triage.yaml.
     app.dependency_overrides[sync_router.get_triage_config] = lambda: EXAMPLE_CONFIG
     # Background analysis must write to the test database, never the real one.

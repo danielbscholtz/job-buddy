@@ -15,6 +15,15 @@ search:
     - customer success
   gupy:
     - analista de dados
+  # We Work Remotely category feeds (weworkremotely.com/categories/<name>.rss).
+  weworkremotely:
+    - remote-management-and-finance-jobs
+    - remote-customer-support-jobs
+    - remote-back-end-programming-jobs
+    - remote-full-stack-programming-jobs
+    - remote-sales-and-marketing-jobs
+    - remote-product-jobs
+    - all-other-remote-jobs
 
 collection:
   # Titles never saved.

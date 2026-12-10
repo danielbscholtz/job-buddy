@@ -205,6 +205,8 @@ def test_old_listing_of_a_checked_company_is_still_collected():
         ("Spain", "Payroll Expert", True),  # foreign countries only
         ("Germany, Poland", "Payroll Associate", True),
         ("São Paulo", "Analista", False),  # an unknown place is not judged
+        ("Latin America", "Junior Engineer (Mexico)", True),  # the title is narrower
+        ("Latin America", "Junior Engineer (Brazil)", False),
     ],
 )
 def test_blocked_country_in_location_or_title(location, title, blocked):
