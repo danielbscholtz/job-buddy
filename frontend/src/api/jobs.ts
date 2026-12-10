@@ -17,7 +17,7 @@ function boardQuery(filters: BoardFilters, extra: Record<string, string> = {}): 
   const params = new URLSearchParams(extra)
   if (filters.source) params.set('source', filters.source)
   if (filters.q.trim()) params.set('q', filters.q.trim())
-  if (filters.verdict !== 'pass') params.set('verdict', filters.verdict)
+  params.set('verdict', filters.verdict)
   if (filters.show_old_rejected) params.set('show_old_rejected', 'true')
   const query = params.toString()
   return query ? `?${query}` : ''

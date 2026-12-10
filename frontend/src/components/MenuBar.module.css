@@ -91,12 +91,6 @@
   color: var(--text-muted);
 }
 
-.separator {
-  height: 1px;
-  margin: 4px 6px;
-  background: var(--border);
-}
-
 .iconButton {
   display: grid;
   place-items: center;

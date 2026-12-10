@@ -36,8 +36,8 @@ export type BoardColumn = {
 
 export type Board = { columns: BoardColumn[] }
 
-/** Which verdicts Encontradas shows. pass: GO, GO with caveats and to review. */
-export type VerdictFilter = 'pass' | 'go' | 'go_caveats' | 'no_go' | 'all'
+/** Which verdict Encontradas shows. Jobs still to review always show. */
+export type VerdictFilter = 'go' | 'go_caveats' | 'no_go'
 
 export type BoardFilters = {
   source: string

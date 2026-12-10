@@ -29,11 +29,9 @@ export const VERDICT_LABEL: Record<Verdict, string> = {
 }
 
 export const VERDICT_FILTERS: { value: VerdictFilter; label: string }[] = [
-  { value: 'pass', label: 'GO e com ressalvas' },
-  { value: 'go', label: 'Só GO' },
-  { value: 'go_caveats', label: 'Só GO com ressalvas' },
-  { value: 'no_go', label: 'Só NO-GO' },
-  { value: 'all', label: 'Todos os vereditos' },
+  { value: 'go', label: 'GO' },
+  { value: 'go_caveats', label: 'GO com ressalvas' },
+  { value: 'no_go', label: 'NO-GO' },
 ]
 
 export const WORK_MODE_LABEL: Record<WorkMode, string> = {

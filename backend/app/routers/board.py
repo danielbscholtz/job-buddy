@@ -10,7 +10,7 @@ from app.services import board as board_service
 router = APIRouter(prefix="/api/board", tags=["board"])
 
 ColumnKey = Literal["found", "applied", "active", "interview", "rejected"]
-VerdictFilter = Literal["pass", "go", "go_caveats", "no_go", "all"]
+VerdictFilter = Literal["go", "go_caveats", "no_go"]
 
 
 @router.get("", response_model=Board)
@@ -18,8 +18,8 @@ def get_board(
     db: Annotated[Session, Depends(get_db)],
     source: Annotated[str | None, Query(max_length=40)] = None,
     q: Annotated[str | None, Query(max_length=200)] = None,
-    # Which verdicts Encontradas shows. pass: GO, GO with caveats and to review.
-    verdict: VerdictFilter = "pass",
+    # Which verdict Encontradas shows. Jobs still to review always show.
+    verdict: VerdictFilter = "go",
     show_old_rejected: bool = False,
     column: ColumnKey | None = None,
     page: Annotated[int, Query(ge=1)] = 1,

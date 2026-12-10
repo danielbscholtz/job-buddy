@@ -1,8 +1,7 @@
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { Check, Moon, Sun } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { BoardFilters, VerdictFilter } from '../api/types'
-import { VERDICT_FILTERS } from '../labels'
+import type { BoardFilters } from '../api/types'
 import { SyncButton } from '../features/sync/SyncButton'
 import { useClock } from '../hooks/useClock'
 import styles from './MenuBar.module.css'
@@ -82,26 +81,6 @@ export function MenuBar({
           </Menu.Item>
         </TopMenu>
         <TopMenu label="Filtros">
-          <Menu.Label className={styles.label}>Veredito</Menu.Label>
-          <Menu.RadioGroup
-            value={filters.verdict}
-            onValueChange={(value) => onFiltersChange({ verdict: value as VerdictFilter })}
-          >
-            {VERDICT_FILTERS.map((option) => (
-              <Menu.RadioItem
-                key={option.value}
-                className={styles.item}
-                value={option.value}
-                onSelect={(event) => event.preventDefault()}
-              >
-                <Menu.ItemIndicator className={styles.indicator}>
-                  <Check size={14} />
-                </Menu.ItemIndicator>
-                {option.label}
-              </Menu.RadioItem>
-            ))}
-          </Menu.RadioGroup>
-          <Menu.Separator className={styles.separator} />
           <Toggle
             checked={filters.show_old_rejected}
             onChange={(value) => onFiltersChange({ show_old_rejected: value })}

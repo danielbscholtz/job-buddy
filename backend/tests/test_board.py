@@ -39,33 +39,16 @@ def test_found_orders_by_verdict_then_fit_and_hides_no_go(client, make_job, db_s
     _set(db_session, go_high["id"], verdict="go", fit_score=9)
     _set(db_session, no_go["id"], verdict="no_go")
 
-    found = _column(client.get("/api/board").json(), "found")
+    def found(query: str = "") -> list[int]:
+        return [c["id"] for c in _column(client.get(f"/api/board{query}").json(), "found")["cards"]]
 
-    assert [c["id"] for c in found["cards"]] == [
-        go_high["id"],
-        go_low["id"],
-        caveats["id"],
-        review["id"],
-    ]
-    assert found["total"] == 4
-    assert found["cards"][2]["caveat"] == "Pede diploma em TI"
-    assert found["cards"][0]["match"] is None
-
-    every = _column(client.get("/api/board?verdict=all").json(), "found")
-    assert every["cards"][-1]["id"] == no_go["id"]
-
-    only = {
-        v: [
-            c["id"] for c in _column(client.get(f"/api/board?verdict={v}").json(), "found")["cards"]
-        ]
-        for v in ("go", "go_caveats", "no_go")
-    }
-    assert only == {
-        "go": [go_high["id"], go_low["id"]],
-        "go_caveats": [caveats["id"]],
-        "no_go": [no_go["id"]],
-    }
-    assert client.get("/api/board?verdict=maybe").status_code == 422
+    # GO by default; jobs still to review always show, after the verdict.
+    assert found() == [go_high["id"], go_low["id"], review["id"]]
+    assert found("?verdict=go_caveats") == [caveats["id"], review["id"]]
+    assert found("?verdict=no_go") == [review["id"], no_go["id"]]
+    caveat_card = _column(client.get("/api/board?verdict=go_caveats").json(), "found")["cards"][0]
+    assert caveat_card["caveat"] == "Pede diploma em TI"
+    assert client.get("/api/board?verdict=all").status_code == 422
 
 
 def test_found_puts_the_highest_match_first_within_a_verdict(client, make_job, db_session):
@@ -79,14 +62,12 @@ def test_found_puts_the_highest_match_first_within_a_verdict(client, make_job, d
     _set(db_session, caveats["id"], verdict="go_caveats", ai_coverage=88)
 
     found = _column(client.get("/api/board").json(), "found")
+    assert [c["id"] for c in found["cards"]] == [high["id"], low["id"], unchecked["id"]]
+    assert [c["match"] for c in found["cards"]] == [100, 90, None]
 
-    assert [c["id"] for c in found["cards"]] == [
-        high["id"],
-        low["id"],
-        unchecked["id"],
-        caveats["id"],
-    ]
-    assert [c["match"] for c in found["cards"]] == [100, 90, None, 88]
+    with_caveats = _column(client.get("/api/board?verdict=go_caveats").json(), "found")
+    assert [c["id"] for c in with_caveats["cards"]] == [caveats["id"]]
+    assert with_caveats["cards"][0]["match"] == 88
 
 
 def test_manual_override_wins_over_triage(client, make_job, db_session):

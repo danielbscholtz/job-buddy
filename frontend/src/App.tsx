@@ -15,7 +15,7 @@ import styles from './App.module.css'
 const INITIAL_FILTERS: BoardFilters = {
   source: '',
   q: '',
-  verdict: 'pass',
+  verdict: 'go',
   show_old_rejected: false,
 }
 

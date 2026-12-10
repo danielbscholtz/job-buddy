@@ -35,8 +35,13 @@ describe('board', () => {
     const { user } = renderApp()
 
     const select = await screen.findByRole('combobox', { name: 'Filtrar por veredito' })
-    expect(select).toHaveValue('pass')
-    await user.selectOptions(select, 'Só NO-GO')
+    expect(select).toHaveValue('go')
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['GO', 'GO com ressalvas', 'NO-GO'])
+    await user.selectOptions(select, 'NO-GO')
 
     await waitFor(() => expect(calls.some((c) => c.path === '/api/board?verdict=no_go')).toBe(true))
   })
