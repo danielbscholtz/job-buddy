@@ -208,12 +208,13 @@ def triage(job: TriageInput, config: TriageConfig) -> TriageResult:
         for rule in config.relocation:
             if rule.search(job.description):
                 failures.append(rule.reason)
-        for rule in config.caveats:
-            if rule.search(job.description):
-                caveats.append(rule.reason)
         travel = _travel_caveat(job.description, config)
         if travel:
             caveats.append(travel)
+
+    # Caveats read the title too: some only say "híbrido" there.
+    title_and_text = f"{job.title}\n{job.description or ''}"
+    caveats += [rule.reason for rule in config.caveats if rule.search(title_and_text)]
 
     score = fit_score(job, config)
     if failures:

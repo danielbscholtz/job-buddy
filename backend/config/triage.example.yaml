@@ -74,6 +74,8 @@ relocation:
 
 # Become caveats, never NO-GO.
 caveats:
+  - reason: Menciona trabalho presencial ou híbrido
+    patterns: ['\bpresencia(l|is)\b', '\bh[ií]brid[oa]s?\b', '\bhybrid\b', '\bon-?site\b', '\bin-office\b']
   - reason: Exige diploma específico
     patterns: ["bachelor'?s degree in (computer science|engineering)"]
   - reason: Exige base fixa (home base)

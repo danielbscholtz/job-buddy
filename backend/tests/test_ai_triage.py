@@ -165,7 +165,8 @@ def test_analyze_pending_only_touches_jobs_that_passed_the_rules(db_session):
 
     with db_session() as db:
         g, w, b = db.get(Job, good), db.get(Job, weak), db.get(Job, broken)
-        assert (g.verdict, g.ai_coverage, g.ai_model) == ("go", 100, "fake-model")
+        # Claude found everything, but the rules' caveat (paid in CAD) still stands.
+        assert (g.verdict, g.ai_coverage, g.ai_model) == ("go_caveats", 100, "fake-model")
         assert g.verdict_reasons == ["Paga em CAD"]
         assert w.verdict == "no_go" and w.verdict_reasons == ["Falta: Sales quota"]
         assert b.ai_checked_at is None and b.ai_error == "Resposta incompleta do Claude"
@@ -222,3 +223,10 @@ def test_ai_routes(client, db_session, monkeypatch):
     monkeypatch.setattr(ai_triage, "start_in_background", lambda *args: False)
     assert client.post("/api/triage/ai").status_code == 409
     assert client.get("/api/triage/ai").json()["enabled"] is True
+
+
+def test_a_caveat_from_the_rules_survives_a_go_from_claude():
+    assert ai_triage.combined_verdict(Verdict.GO_CAVEATS, Verdict.GO) == Verdict.GO_CAVEATS
+    assert ai_triage.combined_verdict(Verdict.GO, Verdict.GO_CAVEATS) == Verdict.GO_CAVEATS
+    assert ai_triage.combined_verdict(Verdict.GO, Verdict.GO) == Verdict.GO
+    assert ai_triage.combined_verdict(Verdict.GO_CAVEATS, Verdict.NO_GO) == Verdict.NO_GO

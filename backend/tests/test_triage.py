@@ -149,3 +149,15 @@ def test_discarded_title_is_no_go_on_rerun():
     result = triage(job(title="Estágio em Data Analytics"), CONFIG)
     assert result.verdict == Verdict.NO_GO
     assert "Cargo descartado pelas regras da coleta" in result.reasons
+
+
+def test_onsite_or_hybrid_is_a_caveat():
+    description = ENGLISH + " Hybrid role: two days a week in our office."
+    result = triage(job(description=description), CONFIG)
+    assert result.verdict == Verdict.GO_CAVEATS
+    assert "Menciona trabalho presencial ou híbrido" in result.reasons
+
+
+def test_caveats_read_the_title_too():
+    result = triage(job(title="Data Analyst | Remoto, Híbrido ou Presencial"), CONFIG)
+    assert "Menciona trabalho presencial ou híbrido" in result.reasons

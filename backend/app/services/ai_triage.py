@@ -203,6 +203,14 @@ def count_pending(db: Session) -> int:
     return len(db.scalars(pending_query()).all())
 
 
+_SEVERITY = {Verdict.GO: 0, Verdict.GO_CAVEATS: 1, Verdict.REVIEW: 1, Verdict.NO_GO: 2}
+
+
+def combined_verdict(rules: Verdict, ai: Verdict) -> Verdict:
+    """The stricter of the two: a caveat from the rules survives a GO from Claude."""
+    return max(Verdict(rules), Verdict(ai), key=_SEVERITY.__getitem__)
+
+
 def save_analysis(job: Job, analysis: JobAnalysis, model: str) -> None:
     requirements = [r.model_dump() for r in analysis.requirements]
     job.ai_verdict = verdict_for(analysis)
@@ -212,8 +220,8 @@ def save_analysis(job: Job, analysis: JobAnalysis, model: str) -> None:
     job.ai_model = model
     job.ai_checked_at = utcnow()
     job.ai_error = None
-    # The rules already passed this job, so the analysis decides.
-    job.verdict = job.ai_verdict
+    # The rules already passed this job (its verdict is still theirs here).
+    job.verdict = combined_verdict(job.verdict, job.ai_verdict)
     job.verdict_reasons = ai_reasons(requirements) + [
         r for r in job.verdict_reasons or [] if not r.startswith(("Falta:", "Parcial:"))
     ]
