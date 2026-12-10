@@ -10,11 +10,12 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../api/jobs'
-import type { BoardCard, BoardFilters, ColumnKey } from '../../api/types'
+import type { BoardCard, BoardFilters, ColumnKey, VerdictFilter } from '../../api/types'
 import { Button3D } from '../../components/Button3D'
 import { inputClass } from '../../components/Field'
 import { Window } from '../../components/Window'
 import { NARROW, useMediaQuery } from '../../hooks/useMediaQuery'
+import { VERDICT_FILTERS } from '../../labels'
 import { BoardColumnView } from './BoardColumnView'
 import { announcements, columnCoordinates, instructions } from './keyboard'
 import { useBoard } from './useBoard'
@@ -122,13 +123,19 @@ export function BoardWindow({
           ))}
         </select>
       </label>
-      <label className={styles.toggle}>
-        <input
-          type="checkbox"
-          checked={filters.show_no_go}
-          onChange={(event) => onFiltersChange({ show_no_go: event.target.checked })}
-        />
-        Mostrar NO-GO
+      <label className={styles.source}>
+        <span className="visually-hidden">Filtrar por veredito</span>
+        <select
+          className={inputClass}
+          value={filters.verdict}
+          onChange={(event) => onFiltersChange({ verdict: event.target.value as VerdictFilter })}
+        >
+          {VERDICT_FILTERS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
       </label>
       <Button3D className={styles.newJob} icon={<Plus size={16} />} onClick={onNewJob}>
         Nova vaga

@@ -51,8 +51,21 @@ def test_found_orders_by_verdict_then_fit_and_hides_no_go(client, make_job, db_s
     assert found["cards"][2]["caveat"] == "Pede diploma em TI"
     assert found["cards"][0]["match"] is None
 
-    with_no_go = _column(client.get("/api/board?show_no_go=true").json(), "found")
-    assert with_no_go["cards"][-1]["id"] == no_go["id"]
+    every = _column(client.get("/api/board?verdict=all").json(), "found")
+    assert every["cards"][-1]["id"] == no_go["id"]
+
+    only = {
+        v: [
+            c["id"] for c in _column(client.get(f"/api/board?verdict={v}").json(), "found")["cards"]
+        ]
+        for v in ("go", "go_caveats", "no_go")
+    }
+    assert only == {
+        "go": [go_high["id"], go_low["id"]],
+        "go_caveats": [caveats["id"]],
+        "no_go": [no_go["id"]],
+    }
+    assert client.get("/api/board?verdict=maybe").status_code == 422
 
 
 def test_found_puts_the_highest_match_first_within_a_verdict(client, make_job, db_session):

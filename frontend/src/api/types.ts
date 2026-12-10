@@ -36,10 +36,13 @@ export type BoardColumn = {
 
 export type Board = { columns: BoardColumn[] }
 
+/** Which verdicts Encontradas shows. pass: GO, GO with caveats and to review. */
+export type VerdictFilter = 'pass' | 'go' | 'go_caveats' | 'no_go' | 'all'
+
 export type BoardFilters = {
   source: string
   q: string
-  show_no_go: boolean
+  verdict: VerdictFilter
   show_old_rejected: boolean
 }
 

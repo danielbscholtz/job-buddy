@@ -27,6 +27,20 @@ describe('board', () => {
     expect(within(column('Entrevista')).getByText('Nenhuma entrevista marcada')).toBeInTheDocument()
   })
 
+  test('the verdict dropdown asks the API for those verdicts only', async () => {
+    const calls = fakeApi({
+      'GET /api/board': () => jsonResponse(board({ found: [card()] })),
+      'GET /api/sources': () => jsonResponse(SOURCES),
+    })
+    const { user } = renderApp()
+
+    const select = await screen.findByRole('combobox', { name: 'Filtrar por veredito' })
+    expect(select).toHaveValue('pass')
+    await user.selectOptions(select, 'Só NO-GO')
+
+    await waitFor(() => expect(calls.some((c) => c.path === '/api/board?verdict=no_go')).toBe(true))
+  })
+
   test('"Mover para" sends the new status and the card stays moved', async () => {
     let moved = false
     const calls = fakeApi({

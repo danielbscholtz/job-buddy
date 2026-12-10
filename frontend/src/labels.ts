@@ -1,5 +1,5 @@
 // Display words only. Every rule (which column, which order, which dates) comes from the API.
-import type { JobStatus, Verdict, WorkMode } from './api/types'
+import type { JobStatus, Verdict, VerdictFilter, WorkMode } from './api/types'
 
 export const STATUS_LABEL: Record<JobStatus, string> = {
   new: 'Nova',
@@ -27,6 +27,14 @@ export const VERDICT_LABEL: Record<Verdict, string> = {
   no_go: 'NO-GO',
   review: 'A revisar',
 }
+
+export const VERDICT_FILTERS: { value: VerdictFilter; label: string }[] = [
+  { value: 'pass', label: 'GO e com ressalvas' },
+  { value: 'go', label: 'Só GO' },
+  { value: 'go_caveats', label: 'Só GO com ressalvas' },
+  { value: 'no_go', label: 'Só NO-GO' },
+  { value: 'all', label: 'Todos os vereditos' },
+]
 
 export const WORK_MODE_LABEL: Record<WorkMode, string> = {
   remote: 'Remota',

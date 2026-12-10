@@ -53,7 +53,7 @@ _verdict_rank = case(
 class BoardFilters:
     source: str | None = None
     q: str | None = None
-    show_no_go: bool = False
+    verdict: str = "pass"
     show_old_rejected: bool = False
 
 
@@ -66,8 +66,11 @@ def _column_query(spec: ColumnSpec, filters: BoardFilters) -> Select[tuple[Job]]
         query = query.where(
             or_(Job.title.ilike(pattern, escape="\\"), Job.company.ilike(pattern, escape="\\"))
         )
-    if spec.key == "found" and not filters.show_no_go:
-        query = query.where(_effective_verdict != Verdict.NO_GO)
+    if spec.key == "found":
+        if filters.verdict == "pass":
+            query = query.where(_effective_verdict != Verdict.NO_GO)
+        elif filters.verdict != "all":
+            query = query.where(_effective_verdict == Verdict(filters.verdict))
     if spec.key == "rejected" and not filters.show_old_rejected:
         query = query.where(Job.status_changed_at >= utcnow() - REJECTED_WINDOW)
     return query

@@ -26,21 +26,6 @@
   flex: 0 1 200px;
 }
 
-.toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.toggle input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--btn-base);
-}
-
 .newJob {
   margin-left: auto;
 }
