@@ -92,6 +92,8 @@ tracks:
     title_patterns: ['data analyst', 'analytics']
     max_years: 3
     blocked_titles: ['senior', '\blead\b']
+    # Junior data jobs enter as GO whatever else the rules or Claude find.
+    always_go_titles: ['j[uú]nior', '\bjr\.?\b']
   customer:
     label: Atendimento
     title_patterns: ['customer success', 'support']

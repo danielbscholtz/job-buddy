@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.domain import JobStatus, Verdict
 from app.models import Job, utcnow
+from app.services.triage import ALWAYS_GO_REASON
 
 # Coverage of required items needed for each verdict, in percent.
 GO_COVERAGE = 90
@@ -220,8 +221,10 @@ def save_analysis(job: Job, analysis: JobAnalysis, model: str) -> None:
     job.ai_model = model
     job.ai_checked_at = utcnow()
     job.ai_error = None
-    # The rules already passed this job (its verdict is still theirs here).
-    job.verdict = combined_verdict(job.verdict, job.ai_verdict)
+    # The rules already passed this job (its verdict is still theirs here). A job the
+    # rules let in as GO no matter what stays GO; the analysis only adds the match.
+    if ALWAYS_GO_REASON not in (job.verdict_reasons or []):
+        job.verdict = combined_verdict(job.verdict, job.ai_verdict)
     job.verdict_reasons = ai_reasons(requirements) + [
         r for r in job.verdict_reasons or [] if not r.startswith(("Falta:", "Parcial:"))
     ]

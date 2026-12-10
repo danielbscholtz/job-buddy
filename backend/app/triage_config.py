@@ -73,15 +73,18 @@ class Track(BaseModel):
 
     max_years: the most experience a listing may require and still be worth
     applying to. blocked_titles: seniority words that put the job out of reach
-    in this track (a senior developer job, a sales manager job).
+    in this track (a senior developer job, a sales manager job). always_go_titles:
+    titles that enter as GO whatever the other checks or Claude say (a junior
+    developer job); only discarded titles and companies that can't hire there stop them.
     """
 
     label: str
     title_patterns: list[str]
     max_years: int
     blocked_titles: list[str] = Field(default_factory=list)
+    always_go_titles: list[str] = Field(default_factory=list)
 
-    @field_validator("title_patterns", "blocked_titles")
+    @field_validator("title_patterns", "blocked_titles", "always_go_titles")
     @classmethod
     def _valid_regex(cls, value: list[str]) -> list[str]:
         for pattern in value:
@@ -93,6 +96,9 @@ class Track(BaseModel):
 
     def blocked(self, title: str) -> bool:
         return any(re.search(p, title, re.IGNORECASE) for p in self.blocked_titles)
+
+    def always_go(self, title: str) -> bool:
+        return any(re.search(p, title, re.IGNORECASE) for p in self.always_go_titles)
 
 
 class Fit(BaseModel):

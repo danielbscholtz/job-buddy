@@ -27,6 +27,10 @@ class TriageInput:
     location_restrictions: list[str] = field(default_factory=list)
 
 
+# Marks a job that enters as GO whatever else the rules or Claude find.
+ALWAYS_GO_REASON = "Entra sempre como GO (regra da trilha)"
+
+
 @dataclass
 class TriageResult:
     verdict: Verdict
@@ -186,7 +190,10 @@ def triage(job: TriageInput, config: TriageConfig) -> TriageResult:
     failures: list[str] = []
     caveats: list[str] = []
 
-    if any(re.search(p, job.title, re.IGNORECASE) for p in config.collection.discard_titles):
+    discarded = any(
+        re.search(p, job.title, re.IGNORECASE) for p in config.collection.discard_titles
+    )
+    if discarded:
         failures.append("Cargo descartado pelas regras da coleta")
 
     track, track_failure = _check_track(job, config)
@@ -217,6 +224,8 @@ def triage(job: TriageInput, config: TriageConfig) -> TriageResult:
     caveats += [rule.reason for rule in config.caveats if rule.search(title_and_text)]
 
     score = fit_score(job, config)
+    if track and config.tracks[track].always_go(job.title) and not discarded and not hiring_failure:
+        return TriageResult(Verdict.GO, [ALWAYS_GO_REASON], score, track)
     if failures:
         return TriageResult(Verdict.NO_GO, failures + caveats, score, track)
     if not job.description:

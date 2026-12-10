@@ -167,3 +167,10 @@ def test_recruiter_listing_is_a_caveat():
     description = ENGLISH + " Our client is a fast-growing fintech."
     result = triage(job(description=description), CONFIG)
     assert "Vaga via recrutadora: empresa final não informada" in result.reasons
+
+
+def test_always_go_title_wins_over_failures_but_not_discards():
+    long_ask = ENGLISH + " Requirements: 6+ years of experience with Python."
+    assert triage(job(title="Junior Data Analyst", description=long_ask), CONFIG).verdict == "go"
+    assert triage(job(title="Data Analyst", description=long_ask), CONFIG).verdict == "no_go"
+    assert triage(job(title="Junior Data Analyst Intern"), CONFIG).verdict == "no_go"

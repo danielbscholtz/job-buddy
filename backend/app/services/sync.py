@@ -11,7 +11,7 @@ from app.errors import ConflictError, NotFoundError
 from app.models import Job, SyncRun, utcnow
 from app.services.ai_triage import ai_reasons, combined_verdict
 from app.services.collection import rejection
-from app.services.triage import TriageInput, triage
+from app.services.triage import ALWAYS_GO_REASON, TriageInput, triage
 from app.sources.base import JobCandidate, Source
 from app.triage_config import TriageConfig
 from app.urls import clean_job_url
@@ -51,7 +51,10 @@ def _apply(job: Job, config: TriageConfig, candidate: JobCandidate | None = None
     result = triage(_triage_input(job, candidate), config)
     job.track = result.track
     job.fit_score = result.fit_score
-    if result.verdict != Verdict.NO_GO and job.ai_verdict:
+    if ALWAYS_GO_REASON in result.reasons:
+        job.verdict = Verdict.GO
+        job.verdict_reasons = result.reasons + ai_reasons(job.ai_requirements)
+    elif result.verdict != Verdict.NO_GO and job.ai_verdict:
         # Passed the rules and Claude already read it: the stricter of the two decides.
         job.verdict = combined_verdict(result.verdict, job.ai_verdict)
         job.verdict_reasons = ai_reasons(job.ai_requirements) + result.reasons

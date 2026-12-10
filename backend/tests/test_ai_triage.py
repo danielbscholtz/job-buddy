@@ -230,3 +230,19 @@ def test_a_caveat_from_the_rules_survives_a_go_from_claude():
     assert ai_triage.combined_verdict(Verdict.GO, Verdict.GO_CAVEATS) == Verdict.GO_CAVEATS
     assert ai_triage.combined_verdict(Verdict.GO, Verdict.GO) == Verdict.GO
     assert ai_triage.combined_verdict(Verdict.GO_CAVEATS, Verdict.NO_GO) == Verdict.NO_GO
+
+
+def test_claude_does_not_pull_down_an_always_go_job(db_session):
+    from app.services.triage import ALWAYS_GO_REASON
+
+    with db_session() as db:
+        junior = add_job(db, "Junior", verdict="go")
+        db.get(Job, junior).verdict_reasons = [ALWAYS_GO_REASON]
+        db.commit()
+    analyzer = FakeAnalyzer({"Junior": analysis(req("Java", status="missing"))})
+    analyze_pending(db_session, analyzer, "perfil", limit=10, workers=1)
+    with db_session() as db:
+        job = db.get(Job, junior)
+        assert job.ai_verdict == "no_go"
+        assert job.verdict == "go"
+        assert ALWAYS_GO_REASON in job.verdict_reasons
