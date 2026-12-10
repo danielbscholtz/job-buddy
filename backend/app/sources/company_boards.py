@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from app.domain import WorkMode
+from app.places import FOREIGN_PLACES, OPEN_PLACES, split_places
 from app.sources.base import FetchResult, JobCandidate
 from app.text import html_to_text
 from app.triage_config import CompanySite, TriageConfig
@@ -204,69 +205,6 @@ def list_jobs(site: CompanySite, client: httpx.Client) -> list[JobCandidate] | N
     return _READERS[kind](client, site, slug)
 
 
-# Words in a location that leave the country open.
-_OPEN_PLACES = ("worldwide", "anywhere", "global", "americas", "remote")
-
-
-# Places some sites name only in the title ("Payroll Lead - Hungary").
-_FOREIGN_PLACES = (
-    "united states",
-    "us",
-    "north america",
-    "nam",
-    "usa",
-    "us only",
-    "uk",
-    "united kingdom",
-    "ireland",
-    "europe",
-    "emea",
-    "eastern europe",
-    "nordics",
-    "apac",
-    "asia",
-    "india",
-    "japan",
-    "australia",
-    "singapore",
-    "philippines",
-    "israel",
-    "germany",
-    "austria",
-    "switzerland",
-    "france",
-    "netherlands",
-    "belgium",
-    "spain",
-    "portugal",
-    "italy",
-    "poland",
-    "hungary",
-    "romania",
-    "czech",
-    "sweden",
-    "norway",
-    "denmark",
-    "finland",
-    "turkey",
-    "türkiye",
-    "mexico",
-    "argentina",
-    "chile",
-    "colombia",
-    "peru",
-    "africa",
-    "nigeria",
-    "kenya",
-    "egypt",
-)
-
-
-def _split_places(text: str) -> list[str]:
-    parts = (p.strip().lower() for p in re.split(r"[,;|/]| - | – |\(|\)", text))
-    return [p for p in parts if p]
-
-
 def open_to_profile(candidate: JobCandidate, accepted: list[str]) -> bool:
     """Keep jobs whose place could include the person; triage decides the rest.
 
@@ -275,17 +213,17 @@ def open_to_profile(candidate: JobCandidate, accepted: list[str]) -> bool:
     """
     if candidate.location_restrictions:
         return True
-    in_title = _split_places(candidate.title)[1:]
+    in_title = split_places(candidate.title)[1:]
     if any(region.lower() == part for part in in_title for region in accepted):
         return True
-    if any(part in _FOREIGN_PLACES for part in in_title):
+    if any(part in FOREIGN_PLACES for part in in_title):
         return False
     if not candidate.location:
         return True
-    places = _split_places(candidate.location)
+    places = split_places(candidate.location)
     if any(region.lower() in place for place in places for region in accepted):
         return True
-    named = [p for p in places if not any(word in p for word in _OPEN_PLACES)]
+    named = [p for p in places if not any(word in p for word in OPEN_PLACES)]
     return not named
 
 

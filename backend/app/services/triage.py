@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass, field
 
 from app.domain import Verdict, WorkMode
+from app.places import FOREIGN_PLACES, OPEN_PLACES, names, split_places
 from app.triage_config import TriageConfig
 
 _CURRENCY_CODES = r"\b(USD|EUR|BRL|CAD|GBP|AUD|NZD|INR|PHP|MXN|ARS|COP|CLP|PLN|CHF|SGD|ZAR)\b"
@@ -79,6 +80,28 @@ def _check_currency(job: TriageInput, config: TriageConfig) -> tuple[str | None,
     return f"Moeda fora do aceito ({', '.join(sorted(found))})", None
 
 
+def _blocked_place(job: TriageInput, accepted: list[str], blocked: list[str]) -> str | None:
+    """Where the job hires, when that leaves the person out: a blocked country in the
+    location or at the end of the title ("Payroll Lead - Canada"), or a location of
+    foreign countries only. Needed on re-triage, which no longer has the source's
+    location_restrictions."""
+    location = split_places(job.location)
+    places = location + split_places(job.title)[1:]
+    if any(names(places, region) for region in accepted):
+        return None
+    country = next((c for c in blocked if names(places, c)), None)
+    if country:
+        return country
+    if (
+        not job.location_restrictions
+        and location
+        and all(p in FOREIGN_PLACES or any(w in p for w in OPEN_PLACES) for p in location)
+    ):
+        foreign = [p.title() for p in location if p in FOREIGN_PLACES]
+        return ", ".join(foreign[:4]) or None
+    return None
+
+
 def _check_hiring(job: TriageInput, config: TriageConfig) -> str | None:
     """Filter 2. Returns the failure reason, if any."""
     if job.work_mode in (WorkMode.ONSITE, WorkMode.HYBRID):
@@ -89,6 +112,9 @@ def _check_hiring(job: TriageInput, config: TriageConfig) -> str | None:
         accepted = {r.lower() for r in rules.accepted_regions}
         if not any(r in accepted for r in restrictions):
             return f"Só contrata em {', '.join(job.location_restrictions[:4])}"
+    blocked = _blocked_place(job, rules.accepted_regions, rules.blocked_countries)
+    if blocked:
+        return f"Só contrata em {blocked}"
     text = "\n".join(filter(None, [job.location, job.description]))
     for rule in rules.blocked_patterns:
         if rule.search(text):

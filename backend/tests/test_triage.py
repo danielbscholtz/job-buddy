@@ -192,3 +192,24 @@ def test_old_listing_of_a_checked_company_is_still_collected():
     assert rejection(candidate, config, datetime.now(UTC)) is None
     config.collection.company_sites = []
     assert rejection(candidate, config, datetime.now(UTC)) == "antiga"
+
+
+@pytest.mark.parametrize(
+    ("location", "title", "blocked"),
+    [
+        ("United States, Canada", "Payroll Analyst", True),
+        ("", "Payroll Specialist Lead - United States", True),
+        ("Canada, Brazil", "Payroll Analyst", False),
+        ("Remote", "Payroll Analyst", False),
+        ("", "Trusted States Analyst", False),
+        ("Spain", "Payroll Expert", True),  # foreign countries only
+        ("Germany, Poland", "Payroll Associate", True),
+        ("São Paulo", "Analista", False),  # an unknown place is not judged
+    ],
+)
+def test_blocked_country_in_location_or_title(location, title, blocked):
+    config = CONFIG.model_copy(deep=True)
+    config.hiring.blocked_countries = ["United States", "Canada"]
+    config.hiring.accepted_regions = ["Brazil"]
+    result = triage(job(location=location, title=title), config)
+    assert ("Só contrata em" in " ".join(result.reasons)) is blocked
