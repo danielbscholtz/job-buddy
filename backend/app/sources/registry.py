@@ -9,6 +9,7 @@ from app.sources.gupy import GupySource
 from app.sources.himalayas import HimalayasSource
 from app.sources.indeed import parser as indeed
 from app.sources.linkedin import parser as linkedin
+from app.sources.solides import SolidesSource
 from app.sources.weworkremotely import WeWorkRemotelySource
 
 
@@ -16,6 +17,7 @@ def active_sources() -> dict[str, Source]:
     return {
         "himalayas": HimalayasSource(delay=settings.sync_request_delay),
         "gupy": GupySource(delay=settings.sync_request_delay),
+        "solides": SolidesSource(delay=settings.sync_request_delay),
         "weworkremotely": WeWorkRemotelySource(delay=settings.sync_request_delay),
         "empresas": CompanyBoardsSource(),
         "linkedin": GmailAlertSource(

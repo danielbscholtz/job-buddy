@@ -58,7 +58,7 @@ the Coletas window scores the open listings again.
 While the backend is running it also collects from every active source every 4 hours
 (`SYNC_INTERVAL_HOURS` in `backend/.env`, 0 turns it off); on start it catches up if the last
 run is older than that. Sources: Himalayas (public API), Gupy (remote jobs from the public
-search page), We Work Remotely (category RSS feeds) and the careers sites listed in
+search page), Sólides (remote jobs from the portal's search API, same terms as Gupy), We Work Remotely (category RSS feeds) and the careers sites listed in
 `collection.company_sites` (Ashby, Greenhouse and Lever APIs).
 
 The rules sort each title into a profile track (for example junior back-end development or

@@ -58,7 +58,7 @@ janela Coletas avalia de novo as vagas abertas.
 Com o backend aberto, ele também coleta de todas as fontes ativas a cada 4 horas
 (`SYNC_INTERVAL_HOURS` no `backend/.env`; 0 desliga) e, ao abrir, recupera o atraso se a última
 coleta for mais antiga que isso. Fontes: Himalayas (API pública), Gupy (vagas remotas da página
-pública de busca), We Work Remotely (feeds RSS por categoria) e os sites de carreira listados em
+pública de busca), Sólides (vagas remotas da API de busca do portal, com os termos da Gupy), We Work Remotely (feeds RSS por categoria) e os sites de carreira listados em
 `collection.company_sites` (APIs do Ashby, Greenhouse e Lever).
 
 As regras encaixam cada cargo numa trilha do perfil (por exemplo desenvolvimento back-end

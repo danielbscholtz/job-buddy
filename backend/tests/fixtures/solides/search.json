@@ -1,0 +1,895 @@
+{
+ "totalPages": 1,
+ "currentPage": 1,
+ "count": 6,
+ "data": [
+  {
+   "killerQuestions": [],
+   "id": "TlKCHXDeh6",
+   "title": "Analista Financeiro",
+   "description": "Estamos em busca de talentos, para atuar como Analista Financeiro, na modalidade remota, em uma das empresas do grupo.\r\n\r\nPrincipais Atividades:\r\n• Contas a pagar: Controle de vencimentos e compromissos e lançamentos de contas a pagar com os agendamentos dos pagamentos do cliente;                                                                                                                                                                                                                                                 •  Conciliação bancária: Conferência entre movimentações de extrato e registros financeiros diários do cliente;               \r\n•  Processos e procedimentos: padronização de roti",
+   "currentState": "em_andamento",
+   "referenceId": 0,
+   "companyName": "SECRAN ASSESSORIA & CONSULTORIA CONTABIL S/S",
+   "companyLogo": "",
+   "state": {
+    "name": "Ceará",
+    "code": "CE"
+   },
+   "city": {
+    "name": "FORTALEZA",
+    "stateId": 0
+   },
+   "address": {
+    "neighborhood": null,
+    "number": null,
+    "latitude": 0,
+    "longitude": 0,
+    "city": {
+     "name": "FORTALEZA",
+     "stateId": 0
+    },
+    "state": {
+     "name": "Ceará",
+     "code": "CE"
+    },
+    "country": {
+     "name": "Brasil",
+     "code": "BR"
+    },
+    "zipCode": null,
+    "streetAddress": null,
+    "foreignCity": null,
+    "foreignState": null,
+    "additionalInformation": ""
+   },
+   "slug": "secran",
+   "redirectLink": "https://secran./vacancies/TlKCHXDeh6?origem=portal",
+   "type": "externa",
+   "isHiddenJob": false,
+   "homeOffice": true,
+   "jobType": "remoto",
+   "openPositions": 1,
+   "salary": {
+    "type": "simple",
+    "showRangeToApplicant": true,
+    "initialRange": 0,
+    "finalRange": 0,
+    "negotiable": false
+   },
+   "phases": [],
+   "hasSpecialNeeds": false,
+   "peopleWithDisabilities": false,
+   "disabilityType": null,
+   "pcdOnly": false,
+   "videoUrl": null,
+   "seniority": [],
+   "recruitmentContractType": [],
+   "benefits": [
+    {
+     "name": "Wellhub (Gympass)",
+     "level": null
+    }
+   ],
+   "language": [],
+   "hardSkills": [
+    {
+     "name": "Superior Completo em Ciências Contábeis, admnistração, economia e/ou áreas correlatadas;",
+     "level": null
+    },
+    {
+     "name": "Experiência no minimo 6 meses;",
+     "level": null
+    },
+    {
+     "name": "Experiência anteriores em empresas de BPO Financeiro;",
+     "level": null
+    },
+    {
+     "name": "Experiência em elaboração de DRE gerencial e DFC;",
+     "level": null
+    }
+   ],
+   "education": [],
+   "createdAt": "2026-12-08",
+   "availablePositions": 1,
+   "affirmative": [],
+   "occupationAreas": [],
+   "isGoogleForJobsEnabled": false,
+   "requiredFields": [],
+   "receivingResume": true,
+   "showSkillsLevel": false,
+   "showModality": false,
+   "shift": [],
+   "date": {
+    "due": null,
+    "show": true
+   },
+   "preApplyEnabled": false,
+   "startSolidesEnabled": false,
+   "indicationEnabled": true,
+   "publishers": {
+    "rhgestor": {
+     "externalId": "QvCo3gk71450w7TJrHR",
+     "redirectUrl": "https://secran.rhgestor.com.br/vagas/detalhes/QvCo3gk71450w7TJrHR"
+    }
+   },
+   "isDisabled": false
+  },
+  {
+   "killerQuestions": [
+    {
+     "_id": "6b1ae3103795529b5437f21a",
+     "id": 107939,
+     "question": "Quais rotinas do dia a dia financeiro (como contas a pagar e receber, conciliação bancária, fluxo de caixa, fechamento contábil ou FP&A) você executa com autonomia hoje, e quais sistemas/ERPs utiliza nesses processos?",
+     "type": "text",
+     "eliminatory": false,
+     "order": 0,
+     "alternatives": []
+    },
+    {
+     "_id": "6b1ae3103795529b5437f21b",
+     "id": 107940,
+     "question": "Você já teve experiência trabalhando em fintechs ou empresas de tecnologia com ritmo acelerado? Como você lidava com a dinâmica de processos em constante construção e alto volume de transações?",
+     "type": "text",
+     "eliminatory": false,
+     "order": 1,
+     "alternatives": []
+    },
+    {
+     "_id": "6b1ae3103795529b5437f21c",
+     "id": 107941,
+     "question": "Considerando o escopo da posição, o formato de trabalho (remoto) e o modelo de contratação cooperado, qual é a sua pretensão de remuneração?",
+     "type": "text",
+     "eliminatory": false,
+     "order": 2,
+     "alternatives": []
+    }
+   ],
+   "id": 960867,
+   "title": "Analista Financeiro Pleno",
+   "description": "<p>O(a) Analista Financeiro Pleno será peça-chave no fluxo de pagamentos da WE, com forte atuação \"mão na massa\" em conciliação e liquidação. Com um olhar voltado para a inovação e vivendo o nosso lema de \"Faça diferente e gere valor\", este profissional será responsável por automatizar rotinas financeiras repetitivas, aliviando o trabalho braçal e trazendo mais inteligência e agilidade para os nossos processos. Além de garantir que os fluxos transacionais ocorram com extrema excelência, o(a) Pleno atuará em parceria direta com a senioridade (apoiando o Analista Sênior e a liderança) na estruturação e consolidação de dados, sustentando o nosso crescimento com eficiência e gerando resultados i",
+   "currentState": "em_andamento",
+   "referenceId": 186284,
+   "companyName": "WEPAYMENTS",
+   "companyLogo": "",
+   "state": {
+    "id": 21,
+    "name": "Paraná",
+    "code": "PR"
+   },
+   "city": {
+    "id": 4006,
+    "name": "Curitiba",
+    "stateId": 21
+   },
+   "address": {
+    "id": 113165171,
+    "neighborhood": "Prado Velho",
+    "number": "1430",
+    "latitude": null,
+    "longitude": null,
+    "city": {
+     "id": 4006,
+     "name": "Curitiba",
+     "stateId": 21
+    },
+    "state": {
+     "id": 21,
+     "name": "Paraná",
+     "code": "PR"
+    },
+    "country": {
+     "id": 30,
+     "name": "Brasil",
+     "code": "BR"
+    },
+    "zipCode": "80.215-182",
+    "streetAddress": "Rua Imaculada Conceição",
+    "foreignCity": null,
+    "foreignState": null,
+    "additionalInformation": "2° Andar"
+   },
+   "slug": "wepayments",
+   "redirectLink": "https://wepayments./vacancies/960867?origem=portal",
+   "type": "externa",
+   "isHiddenJob": false,
+   "homeOffice": false,
+   "jobType": "remoto",
+   "openPositions": 1,
+   "salary": {
+    "type": "range",
+    "showRangeToApplicant": true,
+    "initialRange": 5000,
+    "finalRange": 7000,
+    "negotiable": false
+   },
+   "phases": [],
+   "hasSpecialNeeds": false,
+   "peopleWithDisabilities": true,
+   "disabilityType": null,
+   "pcdOnly": false,
+   "videoUrl": null,
+   "seniority": [
+    {
+     "id": 5,
+     "name": "Pleno",
+     "level": null
+    }
+   ],
+   "recruitmentContractType": [
+    {
+     "id": 202703,
+     "name": "Cooperado",
+     "level": null
+    }
+   ],
+   "benefits": [],
+   "language": [],
+   "hardSkills": [
+    {
+     "id": 1379244,
+     "name": "Excel",
+     "level": 3
+    },
+    {
+     "id": 1565570,
+     "name": "•Conhecimento com o sistema SAP B1",
+     "level": 3
+    },
+    {
+     "id": 1701087,
+     "name": "VBA",
+     "level": 2
+    },
+    {
+     "id": 2167353,
+     "name": "Inteligência Artificial",
+     "level": 2
+    },
+    {
+     "id": 1701083,
+     "name": "power bi",
+     "level": 3
+    }
+   ],
+   "education": [
+    {
+     "id": 45,
+     "name": "Graduação",
+     "level": null
+    }
+   ],
+   "createdAt": "2026-12-01",
+   "availablePositions": 1,
+   "affirmative": [
+    {
+     "id": 351200,
+     "name": "Vaga afirmativa para Pessoas LGBTQIAP+",
+     "level": null
+    },
+    {
+     "id": 351201,
+     "name": "Vaga afirmativa para Pessoas Pretas",
+     "level": null
+    },
+    {
+     "id": 351202,
+     "name": "Vaga afirmativa para Mulheres",
+     "level": null
+    },
+    {
+     "id": 351203,
+     "name": "Vaga afirmativa para Indígenas",
+     "level": null
+    },
+    {
+     "id": 402110,
+     "name": "Vaga afirmativa para Pessoas com +40 anos",
+     "level": null
+    }
+   ],
+   "occupationAreas": [
+    {
+     "id": 349582,
+     "name": "Financeiro",
+     "level": null
+    }
+   ],
+   "isGoogleForJobsEnabled": true,
+   "requiredFields": [
+    "address",
+    "street",
+    "district",
+    "city",
+    "professionalExperiences",
+    "maritalStatus",
+    "academicEducations",
+    "linkedin",
+    "salary",
+    "about_me",
+    "killerQuestions"
+   ],
+   "receivingResume": true,
+   "showSkillsLevel": true,
+   "showModality": true,
+   "shift": [
+    {
+     "id": 42,
+     "name": "Integral",
+     "level": null
+    }
+   ],
+   "date": {
+    "due": "2026-12-31",
+    "show": false
+   },
+   "preApplyEnabled": false,
+   "startSolidesEnabled": false,
+   "indicationEnabled": true,
+   "publishers": null,
+   "isDisabled": false
+  },
+  {
+   "killerQuestions": [
+    {
+     "_id": "6b1ae3103795529b5437f240",
+     "id": 105380,
+     "question": "Com quais sistemas ERP você possui experiência prática em implantação ou configuração?",
+     "type": "text",
+     "eliminatory": false,
+     "order": 0,
+     "alternatives": []
+    },
+    {
+     "_id": "6b1ae3103795529b5437f241",
+     "id": 105381,
+     "question": "Qual foi seu nível de participação nos projetos de implantação de ERP?",
+     "type": "text",
+     "eliminatory": false,
+     "order": 1,
+     "alternatives": []
+    },
+    {
+     "_id": "6b1ae3103795529b5437f242",
+     "id": 105382,
+     "question": "Qual é seu nível de inglês para participar de reuniões técnicas e discutir soluções com equipes internacionais?",
+     "type": "text",
+     "eliminatory": false,
+     "order": 2,
+     "alternatives": []
+    },
+    {
+     "_id": "6b1ae3103795529b5437f243",
+     "id": 105383,
+     "question": "Qual é sua pretensão de remuneração mensal para atuação como prestador de serviços (PJ)?",
+     "type": "text",
+     "eliminatory": false,
+     "order": 3,
+     "alternatives": []
+    }
+   ],
+   "id": 955303,
+   "title": "SENIOR ERP & BUSINESS SYSTEMS ANALYST ",
+   "description": "<p>A <strong>VEC</strong> está em busca de um(a) <strong>Senior ERP &amp; Business Systems Analyst</strong> para atuar na implantação e evolução de sistemas corporativos, conectando tecnologia, processos e necessidades de negócios.</p>\n<p>Buscamos um profissional experiente, com autonomia para propor soluções, conduzir projetos complexos e colaborar com equipes internacionais.</p>\n<h3>Principais responsabilidades</h3>\n<ul>\n<li>Realizar integrações entre sistemas, migração de dados e validação de informações.</li>\n<li>Conduzir análises funcionais e projetos de implantação de ERP.</li>\n<li>Traduzir necessidades de Financeiro, RH e Operações em soluções tecnológicas.</li>\n<li>Aprimorar configur",
+   "currentState": "em_andamento",
+   "referenceId": 162651,
+   "companyName": "VEC",
+   "companyLogo": "",
+   "state": {
+    "id": 26,
+    "name": "Goiás",
+    "code": "GO"
+   },
+   "city": {
+    "id": 5418,
+    "name": "Goiânia",
+    "stateId": 26
+   },
+   "address": {
+    "id": 112666329,
+    "neighborhood": "Setor Marista",
+    "number": "2054",
+    "latitude": null,
+    "longitude": null,
+    "city": {
+     "id": 5418,
+     "name": "Goiânia",
+     "stateId": 26
+    },
+    "state": {
+     "id": 26,
+     "name": "Goiás",
+     "code": "GO"
+    },
+    "country": {
+     "id": 30,
+     "name": "Brasil",
+     "code": "BR"
+    },
+    "zipCode": "74160-010",
+    "streetAddress": "Avenida 85",
+    "foreignCity": null,
+    "foreignState": null,
+    "additionalInformation": null
+   },
+   "slug": "vecbr",
+   "redirectLink": "https://vecbr./vacancies/955303?origem=portal",
+   "type": "externa",
+   "isHiddenJob": false,
+   "homeOffice": false,
+   "jobType": "remoto",
+   "openPositions": 1,
+   "salary": {
+    "type": "range",
+    "showRangeToApplicant": false,
+    "initialRange": null,
+    "finalRange": null,
+    "negotiable": false
+   },
+   "phases": [],
+   "hasSpecialNeeds": false,
+   "peopleWithDisabilities": false,
+   "disabilityType": null,
+   "pcdOnly": false,
+   "videoUrl": null,
+   "seniority": [
+    {
+     "id": 6,
+     "name": "Sênior",
+     "level": null
+    },
+    {
+     "id": 7,
+     "name": "Especialista",
+     "level": null
+    }
+   ],
+   "recruitmentContractType": [
+    {
+     "id": 9,
+     "name": "PJ",
+     "level": null
+    }
+   ],
+   "benefits": [
+    {
+     "id": 301312,
+     "name": "Auxilio educação",
+     "level": null
+    }
+   ],
+   "language": [
+    {
+     "id": 1579,
+     "name": "Inglês",
+     "level": 5
+    }
+   ],
+   "hardSkills": [
+    {
+     "id": 2236321,
+     "name": "ERP",
+     "level": 3
+    },
+    {
+     "id": 2236326,
+     "name": "Integração de sistemas",
+     "level": 3
+    },
+    {
+     "id": 2236332,
+     "name": "SQL e automação",
+     "level": 2
+    }
+   ],
+   "education": [
+    {
+     "id": 45,
+     "name": "Graduação",
+     "level": null
+    },
+    {
+     "id": 46,
+     "name": "Tecnólogo",
+     "level": null
+    }
+   ],
+   "createdAt": "2026-11-17",
+   "availablePositions": 1,
+   "affirmative": [],
+   "occupationAreas": [
+    {
+     "id": 349584,
+     "name": "Tecnologia",
+     "level": null
+    },
+    {
+     "id": 349589,
+     "name": "Engenharia",
+     "level": null
+    },
+    {
+     "id": 2229386,
+     "name": "Consultoria e Projetos",
+     "level": null
+    }
+   ],
+   "isGoogleForJobsEnabled": true,
+   "requiredFields": [
+    "professionalExperiences",
+    "academicEducations",
+    "salary",
+    "address",
+    "street",
+    "district",
+    "city",
+    "killerQuestions"
+   ],
+   "receivingResume": true,
+   "showSkillsLevel": true,
+   "showModality": true,
+   "shift": [
+    {
+     "id": 42,
+     "name": "Integral",
+     "level": null
+    }
+   ],
+   "date": {
+    "due": "2026-12-14",
+    "show": true
+   },
+   "preApplyEnabled": false,
+   "startSolidesEnabled": false,
+   "indicationEnabled": true,
+   "publishers": null,
+   "isDisabled": false
+  },
+  {
+   "killerQuestions": [],
+   "id": 1,
+   "title": "Analista Financeiro (Exclusiva PcD)",
+   "description": "Estamos em busca de talentos, para atuar como Analista Financeiro, na modalidade remota, em uma das empresas do grupo.\r\n\r\nPrincipais Atividades:\r\n• Contas a pagar: Controle de vencimentos e compromissos e lançamentos de contas a pagar com os agendamentos dos pagamentos do cliente;                                                                                                                                                                                                                                                 •  Conciliação bancária: Conferência entre movimentações de extrato e registros financeiros diários do cliente;               \r\n•  Processos e procedimentos: padronização de roti",
+   "currentState": "em_andamento",
+   "referenceId": 0,
+   "companyName": "SECRAN ASSESSORIA & CONSULTORIA CONTABIL S/S",
+   "companyLogo": "",
+   "state": {
+    "name": "Ceará",
+    "code": "CE"
+   },
+   "city": {
+    "name": "FORTALEZA",
+    "stateId": 0
+   },
+   "address": {
+    "neighborhood": null,
+    "number": null,
+    "latitude": 0,
+    "longitude": 0,
+    "city": {
+     "name": "FORTALEZA",
+     "stateId": 0
+    },
+    "state": {
+     "name": "Ceará",
+     "code": "CE"
+    },
+    "country": {
+     "name": "Brasil",
+     "code": "BR"
+    },
+    "zipCode": null,
+    "streetAddress": null,
+    "foreignCity": null,
+    "foreignState": null,
+    "additionalInformation": ""
+   },
+   "slug": "secran",
+   "redirectLink": "https://secran./vacancies/TlKCHXDeh6?origem=portal",
+   "type": "externa",
+   "isHiddenJob": false,
+   "homeOffice": true,
+   "jobType": "remoto",
+   "openPositions": 1,
+   "salary": {
+    "type": "simple",
+    "showRangeToApplicant": true,
+    "initialRange": 0,
+    "finalRange": 0,
+    "negotiable": false
+   },
+   "phases": [],
+   "hasSpecialNeeds": false,
+   "peopleWithDisabilities": false,
+   "disabilityType": null,
+   "pcdOnly": true,
+   "videoUrl": null,
+   "seniority": [],
+   "recruitmentContractType": [],
+   "benefits": [
+    {
+     "name": "Wellhub (Gympass)",
+     "level": null
+    }
+   ],
+   "language": [],
+   "hardSkills": [
+    {
+     "name": "Superior Completo em Ciências Contábeis, admnistração, economia e/ou áreas correlatadas;",
+     "level": null
+    },
+    {
+     "name": "Experiência no minimo 6 meses;",
+     "level": null
+    },
+    {
+     "name": "Experiência anteriores em empresas de BPO Financeiro;",
+     "level": null
+    },
+    {
+     "name": "Experiência em elaboração de DRE gerencial e DFC;",
+     "level": null
+    }
+   ],
+   "education": [],
+   "createdAt": "2026-12-08",
+   "availablePositions": 1,
+   "affirmative": [],
+   "occupationAreas": [],
+   "isGoogleForJobsEnabled": false,
+   "requiredFields": [],
+   "receivingResume": true,
+   "showSkillsLevel": false,
+   "showModality": false,
+   "shift": [],
+   "date": {
+    "due": null,
+    "show": true
+   },
+   "preApplyEnabled": false,
+   "startSolidesEnabled": false,
+   "indicationEnabled": true,
+   "publishers": {
+    "rhgestor": {
+     "externalId": "QvCo3gk71450w7TJrHR",
+     "redirectUrl": "https://secran.rhgestor.com.br/vagas/detalhes/QvCo3gk71450w7TJrHR"
+    }
+   },
+   "isDisabled": false
+  },
+  {
+   "killerQuestions": [],
+   "id": 2,
+   "title": "Estágio em Finanças",
+   "description": "Estamos em busca de talentos, para atuar como Analista Financeiro, na modalidade remota, em uma das empresas do grupo.\r\n\r\nPrincipais Atividades:\r\n• Contas a pagar: Controle de vencimentos e compromissos e lançamentos de contas a pagar com os agendamentos dos pagamentos do cliente;                                                                                                                                                                                                                                                 •  Conciliação bancária: Conferência entre movimentações de extrato e registros financeiros diários do cliente;               \r\n•  Processos e procedimentos: padronização de roti",
+   "currentState": "em_andamento",
+   "referenceId": 0,
+   "companyName": "SECRAN ASSESSORIA & CONSULTORIA CONTABIL S/S",
+   "companyLogo": "",
+   "state": {
+    "name": "Ceará",
+    "code": "CE"
+   },
+   "city": {
+    "name": "FORTALEZA",
+    "stateId": 0
+   },
+   "address": {
+    "neighborhood": null,
+    "number": null,
+    "latitude": 0,
+    "longitude": 0,
+    "city": {
+     "name": "FORTALEZA",
+     "stateId": 0
+    },
+    "state": {
+     "name": "Ceará",
+     "code": "CE"
+    },
+    "country": {
+     "name": "Brasil",
+     "code": "BR"
+    },
+    "zipCode": null,
+    "streetAddress": null,
+    "foreignCity": null,
+    "foreignState": null,
+    "additionalInformation": ""
+   },
+   "slug": "secran",
+   "redirectLink": "https://secran./vacancies/TlKCHXDeh6?origem=portal",
+   "type": "externa",
+   "isHiddenJob": false,
+   "homeOffice": true,
+   "jobType": "remoto",
+   "openPositions": 1,
+   "salary": {
+    "type": "simple",
+    "showRangeToApplicant": true,
+    "initialRange": 0,
+    "finalRange": 0,
+    "negotiable": false
+   },
+   "phases": [],
+   "hasSpecialNeeds": false,
+   "peopleWithDisabilities": false,
+   "disabilityType": null,
+   "pcdOnly": false,
+   "videoUrl": null,
+   "seniority": [],
+   "recruitmentContractType": [
+    {
+     "id": 1,
+     "name": "Estágio",
+     "level": null
+    }
+   ],
+   "benefits": [
+    {
+     "name": "Wellhub (Gympass)",
+     "level": null
+    }
+   ],
+   "language": [],
+   "hardSkills": [
+    {
+     "name": "Superior Completo em Ciências Contábeis, admnistração, economia e/ou áreas correlatadas;",
+     "level": null
+    },
+    {
+     "name": "Experiência no minimo 6 meses;",
+     "level": null
+    },
+    {
+     "name": "Experiência anteriores em empresas de BPO Financeiro;",
+     "level": null
+    },
+    {
+     "name": "Experiência em elaboração de DRE gerencial e DFC;",
+     "level": null
+    }
+   ],
+   "education": [],
+   "createdAt": "2026-12-08",
+   "availablePositions": 1,
+   "affirmative": [],
+   "occupationAreas": [],
+   "isGoogleForJobsEnabled": false,
+   "requiredFields": [],
+   "receivingResume": true,
+   "showSkillsLevel": false,
+   "showModality": false,
+   "shift": [],
+   "date": {
+    "due": null,
+    "show": true
+   },
+   "preApplyEnabled": false,
+   "startSolidesEnabled": false,
+   "indicationEnabled": true,
+   "publishers": {
+    "rhgestor": {
+     "externalId": "QvCo3gk71450w7TJrHR",
+     "redirectUrl": "https://secran.rhgestor.com.br/vagas/detalhes/QvCo3gk71450w7TJrHR"
+    }
+   },
+   "isDisabled": false
+  },
+  {
+   "killerQuestions": [],
+   "id": 3,
+   "title": "Analista Encerrada",
+   "description": "Estamos em busca de talentos, para atuar como Analista Financeiro, na modalidade remota, em uma das empresas do grupo.\r\n\r\nPrincipais Atividades:\r\n• Contas a pagar: Controle de vencimentos e compromissos e lançamentos de contas a pagar com os agendamentos dos pagamentos do cliente;                                                                                                                                                                                                                                                 •  Conciliação bancária: Conferência entre movimentações de extrato e registros financeiros diários do cliente;               \r\n•  Processos e procedimentos: padronização de roti",
+   "currentState": "encerrada",
+   "referenceId": 0,
+   "companyName": "SECRAN ASSESSORIA & CONSULTORIA CONTABIL S/S",
+   "companyLogo": "",
+   "state": {
+    "name": "Ceará",
+    "code": "CE"
+   },
+   "city": {
+    "name": "FORTALEZA",
+    "stateId": 0
+   },
+   "address": {
+    "neighborhood": null,
+    "number": null,
+    "latitude": 0,
+    "longitude": 0,
+    "city": {
+     "name": "FORTALEZA",
+     "stateId": 0
+    },
+    "state": {
+     "name": "Ceará",
+     "code": "CE"
+    },
+    "country": {
+     "name": "Brasil",
+     "code": "BR"
+    },
+    "zipCode": null,
+    "streetAddress": null,
+    "foreignCity": null,
+    "foreignState": null,
+    "additionalInformation": ""
+   },
+   "slug": "secran",
+   "redirectLink": "https://secran./vacancies/TlKCHXDeh6?origem=portal",
+   "type": "externa",
+   "isHiddenJob": false,
+   "homeOffice": true,
+   "jobType": "remoto",
+   "openPositions": 1,
+   "salary": {
+    "type": "simple",
+    "showRangeToApplicant": true,
+    "initialRange": 0,
+    "finalRange": 0,
+    "negotiable": false
+   },
+   "phases": [],
+   "hasSpecialNeeds": false,
+   "peopleWithDisabilities": false,
+   "disabilityType": null,
+   "pcdOnly": false,
+   "videoUrl": null,
+   "seniority": [],
+   "recruitmentContractType": [],
+   "benefits": [
+    {
+     "name": "Wellhub (Gympass)",
+     "level": null
+    }
+   ],
+   "language": [],
+   "hardSkills": [
+    {
+     "name": "Superior Completo em Ciências Contábeis, admnistração, economia e/ou áreas correlatadas;",
+     "level": null
+    },
+    {
+     "name": "Experiência no minimo 6 meses;",
+     "level": null
+    },
+    {
+     "name": "Experiência anteriores em empresas de BPO Financeiro;",
+     "level": null
+    },
+    {
+     "name": "Experiência em elaboração de DRE gerencial e DFC;",
+     "level": null
+    }
+   ],
+   "education": [],
+   "createdAt": "2026-12-08",
+   "availablePositions": 1,
+   "affirmative": [],
+   "occupationAreas": [],
+   "isGoogleForJobsEnabled": false,
+   "requiredFields": [],
+   "receivingResume": true,
+   "showSkillsLevel": false,
+   "showModality": false,
+   "shift": [],
+   "date": {
+    "due": null,
+    "show": true
+   },
+   "preApplyEnabled": false,
+   "startSolidesEnabled": false,
+   "indicationEnabled": true,
+   "publishers": {
+    "rhgestor": {
+     "externalId": "QvCo3gk71450w7TJrHR",
+     "redirectUrl": "https://secran.rhgestor.com.br/vagas/detalhes/QvCo3gk71450w7TJrHR"
+    }
+   },
+   "isDisabled": false
+  }
+ ]
+}
