@@ -55,6 +55,7 @@ MANUAL_SOURCE = "manual"
 SOURCES: tuple[tuple[str, str, bool], ...] = (
     ("manual", "Cadastro manual", True),
     ("himalayas", "Himalayas", True),
+    ("empresas", "Empresas salvas", True),
     ("gupy", "Gupy", False),
     ("weworkremotely", "We Work Remotely", False),
     ("linkedin", "LinkedIn", False),

@@ -8,14 +8,13 @@ import re
 import unicodedata
 from collections.abc import Callable
 from enum import StrEnum
-from urllib.parse import urlsplit
 
 import httpx
 
+from app.sources.company_boards import USER_AGENT, list_jobs
 from app.triage_config import CompanySite
 
 MIN_PAGE_CHARS = 2000
-USER_AGENT = "job-buddy (personal job tracker; https://github.com/danielbscholtz/job-buddy)"
 
 
 class SiteState(StrEnum):
@@ -29,41 +28,12 @@ def normalize(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower()).split())
 
 
-def board_of(site: CompanySite) -> tuple[str, str] | None:
-    """(kind, slug) of a public job board, from board or from the url."""
-    if site.board:
-        kind, _, slug = site.board.partition(":")
-        return kind, slug
-    parts = urlsplit(site.url)
-    slug = parts.path.strip("/").split("/")[0]
-    if parts.netloc == "jobs.ashbyhq.com":
-        return "ashby", slug
-    if parts.netloc in ("job-boards.greenhouse.io", "boards.greenhouse.io"):
-        return "greenhouse", slug
-    if parts.netloc == "jobs.lever.co":
-        return "lever", slug
-    return None
-
-
-def _titles(client: httpx.Client, kind: str, slug: str) -> list[str]:
-    if kind == "ashby":
-        data = client.get(f"https://api.ashbyhq.com/posting-api/job-board/{slug}").json()
-        return [job["title"] for job in data["jobs"]]
-    if kind == "greenhouse":
-        data = client.get(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs").json()
-        return [job["title"] for job in data["jobs"]]
-    if kind == "lever":
-        data = client.get(f"https://api.lever.co/v0/postings/{slug}?mode=json").json()
-        return [job["text"] for job in data]
-    raise ValueError(f"Unknown job board: {kind}")
-
-
 def read_site(site: CompanySite, client: httpx.Client) -> str | None:
     """Normalized text that lists the open jobs, or None if it could not be read."""
     try:
-        board = board_of(site)
-        if board:
-            return " | ".join(normalize(t) for t in _titles(client, *board))
+        jobs = list_jobs(site, client)
+        if jobs is not None:
+            return " | ".join(normalize(job.title) for job in jobs)
         response = client.get(site.url)
         response.raise_for_status()
         text = normalize(response.text)

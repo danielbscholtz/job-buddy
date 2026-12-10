@@ -29,7 +29,10 @@ collection:
     - '\btrainee\b'
   languages: [en, pt]
   max_age_days: 30
-  # Companies whose careers site is checked instead of max_age_days (optional).
+  # Companies whose careers site is checked instead of max_age_days, and whose jobs
+  # the "Empresas salvas" source collects. Add or remove a line at any time.
+  # Ashby, Greenhouse and Lever links are recognized by the url; for a company's own
+  # domain set board: ashby:<slug>, greenhouse:<slug>, lever:<slug>, deel or remote.
   company_sites:
     - {company: Example Co, url: 'https://jobs.ashbyhq.com/example-co'}
 

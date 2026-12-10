@@ -3,7 +3,7 @@
 import threading
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.domain import MANUAL_SOURCE, JobStatus, Verdict
@@ -83,7 +83,15 @@ def _save(
                 | (Job.url == url)
             )
         )
-        if url is None or exists is not None or rejection(candidate, config, now):
+        # The same job from another source (Himalayas and the company's own site).
+        twin = db.scalar(
+            select(Job.id).where(
+                Job.source != source.key,
+                func.lower(Job.company) == candidate.company.strip().lower(),
+                func.lower(Job.title) == candidate.title.strip().lower(),
+            )
+        )
+        if url is None or exists or twin or rejection(candidate, config, now):
             skipped += 1
             continue
         job = Job(

@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,6 +10,9 @@ from app.db import Base, get_db, make_engine
 from app.main import app
 from app.routers import sync as sync_router
 from app.services import ai_triage
+from app.triage_config import load_config
+
+EXAMPLE_CONFIG = load_config(Path(__file__).parents[1] / "config" / "triage.example.yaml")
 
 
 @pytest.fixture(autouse=True)
@@ -42,6 +46,8 @@ def client(db_session) -> Iterator[TestClient]:
             db.close()
 
     app.dependency_overrides[get_db] = _get_db
+    # The fictional example profile, never the developer's own triage.yaml.
+    app.dependency_overrides[sync_router.get_triage_config] = lambda: EXAMPLE_CONFIG
     # Background analysis must write to the test database, never the real one.
     app.dependency_overrides[sync_router.get_session_factory] = lambda: db_session
     with TestClient(app) as test_client:

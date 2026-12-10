@@ -229,8 +229,9 @@ def triage(job: TriageInput, config: TriageConfig) -> TriageResult:
     if failures:
         return TriageResult(Verdict.NO_GO, failures + caveats, score, track)
     if not job.description:
-        reason = "Sem descrição: triagem só por cargo e local"
-        return TriageResult(Verdict.REVIEW, [reason], score, track)
+        # Some careers sites show only the title and place: worth a look, not a GO.
+        reason = "Sem descrição: triagem só por cargo e local; confira no site"
+        return TriageResult(Verdict.GO_CAVEATS, [reason, *caveats], score, track)
     if caveats:
         return TriageResult(Verdict.GO_CAVEATS, caveats, score, track)
     return TriageResult(Verdict.GO, [], score, track)

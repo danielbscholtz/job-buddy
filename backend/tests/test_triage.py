@@ -35,9 +35,11 @@ def test_clean_job_is_go():
     assert result.fit_score >= 5
 
 
-def test_no_description_is_review():
+def test_no_description_is_a_caveat():
+    """Some careers sites show only the title and place."""
     result = triage(job(description=None), CONFIG)
-    assert result.verdict == Verdict.REVIEW
+    assert result.verdict == Verdict.GO_CAVEATS
+    assert result.reasons[0].startswith("Sem descrição")
 
 
 @pytest.mark.parametrize(

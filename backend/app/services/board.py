@@ -39,6 +39,7 @@ COLUMNS = (
     ColumnSpec("rejected", "Rejeitadas", (JobStatus.REJECTED,), JobStatus.REJECTED),
 )
 COLUMN_KEYS = tuple(c.key for c in COLUMNS)
+SAVED_COMPANIES_SOURCE = "empresas"
 
 _effective_verdict = func.coalesce(Job.verdict_override, Job.verdict)
 _verdict_rank = case(
@@ -54,12 +55,21 @@ class BoardFilters:
     source: str | None = None
     q: str | None = None
     verdict: str = "go"
+    # Companies in collection.company_sites: "empresas" shows their jobs from any source.
+    saved_companies: tuple[str, ...] = ()
     show_old_rejected: bool = False
 
 
 def _column_query(spec: ColumnSpec, filters: BoardFilters) -> Select[tuple[Job]]:
     query = select(Job).where(Job.status.in_(spec.statuses))
-    if filters.source:
+    if filters.source == SAVED_COMPANIES_SOURCE:
+        query = query.where(
+            or_(
+                Job.source == SAVED_COMPANIES_SOURCE,
+                func.lower(Job.company).in_([c.lower() for c in filters.saved_companies]),
+            )
+        )
+    elif filters.source:
         query = query.where(Job.source == filters.source)
     if filters.q and filters.q.strip():
         pattern = like_pattern(filters.q.strip())
