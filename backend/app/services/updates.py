@@ -148,6 +148,14 @@ def match_job(jobs: list[Job], sender: str, subject: str, text: str) -> Job | No
     return best[2] if best else None
 
 
+def _from_the_company(job: Job | None, sender: str) -> bool:
+    """A person at the company's own domain: an unclear reply worth a look."""
+    if job is None or _AUTOMATED_SENDER.search(parseaddr(sender)[1]):
+        return False
+    compact = re.sub(r"[^a-z0-9]", "", company_key(job.company))
+    return bool(compact) and compact in _domain_words(sender)
+
+
 def worth_suggesting(job: Job | None, suggested: JobStatus | None) -> bool:
     """Only moves forward: a confirmation for a job already in Entrevista, or a
     rejection for one already rejected, is news to nobody."""
@@ -200,10 +208,8 @@ def save_message(
     found = classifier.classify(message.subject, text)
     job = match_job(jobs, message.sender, message.subject, text)
     suggested = SUGGESTED_STATUS[found.category]
-    if found.category == EmailCategory.OTHER and (
-        job is None or _AUTOMATED_SENDER.search(parseaddr(message.sender)[1])
-    ):
-        return None  # newsletters, portal logins, ATS marketing
+    if found.category == EmailCategory.OTHER and not _from_the_company(job, message.sender):
+        return None  # newsletters, job boards, portal logins, ATS marketing
     if not worth_suggesting(job, suggested):
         return None
     event = EmailEvent(

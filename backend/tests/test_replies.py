@@ -54,6 +54,10 @@ class FakeGmail:
         ("r-remote-portal-login", EmailCategory.OTHER),
         ("r-manatal-received", EmailCategory.RECEIVED),
         ("r-posthog-received", EmailCategory.RECEIVED),  # the company between the words
+        ("r-lever-received", EmailCategory.RECEIVED),  # "if you are not selected..."
+        ("r-spanish-rejection", EmailCategory.REJECTION),
+        ("r-gupy-rejection", EmailCategory.REJECTION),
+        ("r-job-board-newsletter", EmailCategory.OTHER),
         ("m-interview-invite", EmailCategory.INTERVIEW),
         ("m-assessment", EmailCategory.ASSESSMENT),
         ("m-unfortunately-monday", EmailCategory.INTERVIEW),  # a scheduling link wins
@@ -117,14 +121,17 @@ def _check(db_session, gmail=None):
 def test_check_suggests_only_what_is_new(db_session, board):
     run, events, gmail = _check(db_session)
 
-    assert (run.source, run.items_read, run.error) == ("gmail_updates", 14, None)
-    assert run.jobs_created == len(events) == 8
+    assert (run.source, run.items_read, run.error) == ("gmail_updates", 18, None)
+    assert run.jobs_created == len(events) == 11
     expected = {
         "r-superside-rejection": ("superside", "rejected"),
         "r-zapier-rejection": ("zapier", "rejected"),
         "r-posthog-rejection": ("posthog", "rejected"),
         "r-gupy-soft-rejection": (None, "rejected"),  # no such job: to link by hand
         "r-manatal-received": (None, "applied"),
+        "r-lever-received": (None, "applied"),  # no Okendo job on this board
+        "r-spanish-rejection": (None, "rejected"),
+        "r-gupy-rejection": (None, "rejected"),
         "m-interview-invite": ("acme", "interviewing"),
         "m-assessment": ("acme", "in_progress"),
         "m-unfortunately-monday": ("acme", "interviewing"),
@@ -167,7 +174,7 @@ def test_a_second_check_reads_from_the_last_one_and_adds_nothing(db_session, boa
     gmail = FakeGmail()
     _check(db_session, gmail)
     run, events, _ = _check(db_session, gmail)
-    assert (run.jobs_created, len(events)) == (0, 8)
+    assert (run.jobs_created, len(events)) == (0, 11)
     first, second = (int(q.split()[0].removeprefix("after:")) for q in gmail.queries)
     assert second > first  # the first looked 30 days back, the second from the first
 
@@ -189,7 +196,7 @@ def checked(client, db_session, board):
 
 
 def test_list_and_count(client, checked):
-    assert client.get("/api/updates/count").json() == {"pending": 8}
+    assert client.get("/api/updates/count").json() == {"pending": 11}
     update = checked["r-zapier-rejection"]
     assert update["category"] == "rejection" and update["suggested_status"] == "rejected"
     assert update["job"]["company"] == "Zapier" and update["job"]["status"] == "applied"
@@ -212,7 +219,7 @@ def test_accept_moves_the_job_and_notes_the_email(client, checked, board):
     job = client.get(f"/api/jobs/{board['zapier']}").json()
     assert job["status"] == "rejected"
     assert job["notes"][-1]["body"] == "E-mail de 07/12/2026 (recusa): Zapier Application Update"
-    assert client.get("/api/updates/count").json() == {"pending": 7}
+    assert client.get("/api/updates/count").json() == {"pending": 10}
 
     again = client.post(f"/api/updates/{update['id']}/accept")
     assert again.status_code == 409

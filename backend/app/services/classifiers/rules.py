@@ -34,13 +34,15 @@ _REJECTION = [
     r"(?:pursue|move forward with) other candidates",
     r"has been declined",
     r"no longer (?:under consideration|being considered)",
-    r"not (?:been )?selected",
+    # "If you are not selected..." is in many confirmations: only the statement counts.
+    r"(?:you|have|has|were|was) not been selected",
+    r"you were not selected",
     # pt
     r"infelizmente",
     r"n[aã]o seguiremos",
     r"n[aã]o (?:vamos|iremos) (?:seguir|avan[cç]ar|prosseguir)",
     r"n[aã]o foi selecionad",
-    r"(?:optamos|decidimos) (?:por )?(?:seguir|prosseguir) com outr",
+    r"(?:optamos|decidimos) (?:por )?(?:seguir|prosseguir|avan[cç]ar) com outr",
     r"outros? candidat\w+ (?:cujo|com perfil|mais alinhad)",
     r"agradecemos (?:a )?sua disponibilidade e comprometimento",
     r"considerado em (?:futuras|pr[oó]ximas) oportunidades",
@@ -49,6 +51,7 @@ _REJECTION = [
     r"lamentablemente",
     r"no (?:continuaremos|seguiremos|avanzaremos)",
     r"otros candidatos",
+    r"decidimos (?:avanzar|continuar|seguir) con (?:otros? )?candidat",
     # fr
     r"malheureusement",
     r"pas donner suite",

@@ -79,6 +79,34 @@
    "text": "Hi Alex 👋 Thanks for your interest in joining PostHog! 🦔 We're now busy reviewing your application."
   },
   {
+   "id": "r-lever-received",
+   "received_at": "2026-11-26T18:22:30+00:00",
+   "sender": "Okendo <no-reply@hire.lever.co>",
+   "subject": "Thank you for your application to Okendo",
+   "text": "Hi Alex,\n\nThank you for your interest in Okendo! We wanted to let you know we received your application for Software Onboarding Manager, B2B E-commerce (Brazil Remote), and we are delighted that you would consider joining our team.\n\nOur team will review your application and will be in touch if your qualifications match our needs for the role. If you are not selected for this position, keep an eye on our jobs page as we're growing and adding openings.\n\nBest,\nThe Okendo Team"
+  },
+  {
+   "id": "r-spanish-rejection",
+   "received_at": "2026-12-11T20:06:49+00:00",
+   "sender": "Sam Recruiter <recruiter@velaio.com>",
+   "subject": "Tu postulación a Junior IT Cost and Billing Analyst / LATAM - VELAIO",
+   "text": "Hola Alex,Gracias por tu interés en la vacante de Junior IT Cost and Billing Analyst / LATAM y por el tiempo que dedicaste al proceso.Revisamos tu perfil con atención. En esta ocasión decidimos avanzar con candidatos cuya experiencia se ajusta más a los requisitos específicos del cargo. Esta decisión no refleja el valor de tu trayectoria, y conservaremos tus datos para futuras oportunidades que se alineen mejor con tu experiencia.Te deseamos mucho éxito en tus próximos pasos profesionales.Un saludo cordial,Sam RecruiterVELAIO"
+  },
+  {
+   "id": "r-gupy-rejection",
+   "received_at": "2026-11-30T20:09:18+00:00",
+   "sender": "Cresol <no-reply@gupy.com.br>",
+   "subject": "Alex, agradecemos sua participação em nosso Processo Seletivo!",
+   "text": "Nova mensagem referente à vaga Analista de Sistemas | Financeiro e Finanças | Sistemas 4 | Cresol Confederação (remoto):\n\nOlá, Alex,\n\nFoi um prazer ter você conosco em nosso processo seletivo, agradecemos seu interesse em fazer parte do time Cresol!\n\nInformamos que, neste momento, não seguiremos com sua candidatura para a próxima etapa da vaga Analista de Sistemas | Financeiro e Finanças | Sistemas 4 | Cresol Confederação (remoto). Mas lembre-se, isso é apenas um até logo, seu currículo permanecerá em nosso Banco de Talentos.\n\nEnviado por Cresol através da Gupy"
+  },
+  {
+   "id": "r-job-board-newsletter",
+   "received_at": "2026-12-10T12:00:00+00:00",
+   "sender": "Himalayas <hi@himalayas.app>",
+   "subject": "84 remote jobs match your profile",
+   "text": "Hi Alex, 84 new remote jobs match your profile this week: Senior Treasury Analyst at a payments company, Cash Management Specialist and more."
+  },
+  {
    "id": "m-interview-invite",
    "received_at": "2026-12-12T14:00:00+00:00",
    "sender": "Jordan Hiring <jordan@acme-fintech.com>",
