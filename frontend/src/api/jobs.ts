@@ -5,11 +5,14 @@ import type {
   ColumnKey,
   JobCreate,
   JobDetail,
+  JobPage,
   JobStatus,
   Note,
   Source,
   AiStatus,
   SyncRun,
+  Update,
+  UpdateCategory,
   Verdict,
 } from './types'
 
@@ -59,6 +62,24 @@ export const api = {
   aiStatus: () => request<AiStatus>('/api/triage/ai'),
 
   startAi: () => request<AiStatus>('/api/triage/ai', { method: 'POST' }),
+
+  jobs: (params: { status?: JobStatus; q?: string }) => {
+    const query = new URLSearchParams()
+    if (params.status) query.set('status', params.status)
+    if (params.q?.trim()) query.set('q', params.q.trim())
+    return request<JobPage>(`/api/jobs?${query.toString()}`)
+  },
+
+  updates: () => request<Update[]>('/api/updates'),
+
+  updatesCount: () => request<{ pending: number }>('/api/updates/count'),
+
+  acceptUpdate: (id: number) => request<Update>(`/api/updates/${id}/accept`, { method: 'POST' }),
+
+  dismissUpdate: (id: number) => request<Update>(`/api/updates/${id}/dismiss`, { method: 'POST' }),
+
+  editUpdate: (id: number, change: { job_id?: number; category?: UpdateCategory }) =>
+    request<Update>(`/api/updates/${id}`, { method: 'PATCH', ...json(change) }),
 
   rerunTriage: () => request<{ jobs_triaged: number }>('/api/triage/rerun', { method: 'POST' }),
 }

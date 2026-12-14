@@ -128,8 +128,11 @@ def sync_client(client, monkeypatch):
 def test_sync_routes(sync_client):
     response = sync_client.post("/api/sync")
     assert response.status_code == 200
-    run = response.json()[0]
+    run, replies = response.json()
     assert run["source"] == "himalayas" and run["items_read"] == 12
+    # The replies from companies run after the job sources, as one more run.
+    assert replies["source"] == "gmail_updates"
+    assert replies["error"].startswith("Gmail não conectado")
 
     assert sync_client.post("/api/sync/himalayas").status_code == 200
     missing = sync_client.post("/api/sync/gupy")
@@ -138,7 +141,7 @@ def test_sync_routes(sync_client):
 
     runs = sync_client.get("/api/sync/runs").json()
     assert [r["id"] for r in runs] == sorted((r["id"] for r in runs), reverse=True)
-    assert len(runs) == 2
+    assert [r["source"] for r in runs] == ["himalayas", "gmail_updates", "himalayas"]
 
 
 def test_sync_refuses_a_second_run_at_once(sync_client):

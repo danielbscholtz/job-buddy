@@ -5,7 +5,7 @@
 A local app that gathers job listings from several sources in one place, stores each listing once,
 and tracks every application on a kanban board.
 
-> Work in progress. Steps 1 to 6 of 8 are done: the skeleton, the database and API, the kanban board with the retro desktop theme, the first source (Himalayas) with automatic triage, and more sources (Gupy, We Work Remotely, saved companies' careers sites) with automatic collection, and the Gmail job alerts (LinkedIn, Glassdoor, Indeed).
+> Work in progress. Steps 1 to 7 of 8 are done: the skeleton, the database and API, the kanban board with the retro desktop theme, the first source (Himalayas) with automatic triage, and more sources (Gupy, We Work Remotely, saved companies' careers sites) with automatic collection, the Gmail job alerts (LinkedIn, Glassdoor, Indeed), and the company replies read in Gmail.
 
 ## What it will do
 
@@ -95,6 +95,22 @@ One-time setup, in your own Google account:
 4. Sign in: `cd backend && uv run python -m app.gmail login`. A Google page opens in the
    browser. `uv run python -m app.gmail status` checks it and `logout` removes the token;
    revoke the access at myaccount.google.com/permissions.
+
+## Company replies (Atualizações)
+
+With every collection the app also reads, with the same Gmail access, the replies to your
+applications: emails from recruiting systems (Greenhouse, Lever, Ashby, Workday, Gupy,
+Sólides and others) and emails that name the company of a job you applied to. Rules in
+Portuguese, English, Spanish and French sort each one into rejection, interview,
+assessment, application received or other, and link it to a job by the sender's domain,
+the company name or the job title.
+
+Nothing moves by itself: the Atualizações window shows each reply with the suggested
+status, and Aceitar moves the job and adds a note with the email's date and subject. A
+reply with no matching job waits for you to link it. Only sender, subject, date, a short
+snippet and the message id are stored, never the body. Replies that say nothing new (a
+confirmation for a job already in Aplicações, a rejection already on the board) are not
+shown. The first check reads 30 days back (`GMAIL_UPDATES_FIRST_DAYS` in `.env`).
 
 ## Checks
 

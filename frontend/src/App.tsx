@@ -1,4 +1,4 @@
-import { FilePlus2, History, Inbox, LayoutGrid, MessagesSquare, Send } from 'lucide-react'
+import { FilePlus2, History, Inbox, LayoutGrid, Mail, MessagesSquare, Send } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import type { BoardFilters, ColumnKey } from './api/types'
 import { DesktopIcon } from './components/DesktopIcon'
@@ -9,6 +9,8 @@ import { JobDetailDialog } from './features/job/JobDetailDialog'
 import { NewJobDialog } from './features/job/NewJobDialog'
 import { SyncHistoryDialog } from './features/sync/SyncHistoryDialog'
 import { useSync } from './features/sync/useSync'
+import { UpdatesDialog } from './features/updates/UpdatesDialog'
+import { usePendingUpdates } from './features/updates/useUpdates'
 import { useTheme } from './hooks/useTheme'
 import styles from './App.module.css'
 
@@ -26,6 +28,8 @@ export default function App() {
   const [newJobOpen, setNewJobOpen] = useState(false)
   const [notice, setNotice] = useState<{ message: string; tone: NoticeTone } | null>(null)
   const [runsOpen, setRunsOpen] = useState(false)
+  const [updatesOpen, setUpdatesOpen] = useState(false)
+  const pendingUpdates = usePendingUpdates().data ?? 0
   const [focusRequest, setFocusRequest] = useState<{ column: ColumnKey; at: number } | null>(null)
 
   const changeFilters = useCallback(
@@ -52,6 +56,8 @@ export default function App() {
         onFiltersChange={changeFilters}
         onNewJob={() => setNewJobOpen(true)}
         onOpenRuns={() => setRunsOpen(true)}
+        onOpenUpdates={() => setUpdatesOpen(true)}
+        pendingUpdates={pendingUpdates}
         syncing={sync.isPending}
         onSync={() => sync.mutate()}
         theme={theme}
@@ -85,6 +91,12 @@ export default function App() {
             onOpen={() => focusColumn('interview')}
           />
           <DesktopIcon
+            label="Atualizações"
+            icon={<Mail size={26} />}
+            badge={pendingUpdates}
+            onOpen={() => setUpdatesOpen(true)}
+          />
+          <DesktopIcon
             label="Coletas"
             icon={<History size={26} />}
             onOpen={() => setRunsOpen(true)}
@@ -106,6 +118,12 @@ export default function App() {
       <JobDetailDialog jobId={openJobId} onClose={() => setOpenJobId(null)} onError={showError} />
       <NewJobDialog open={newJobOpen} onOpenChange={setNewJobOpen} onCreated={setOpenJobId} />
       <SyncHistoryDialog open={runsOpen} onOpenChange={setRunsOpen} onMessage={showMessage} />
+      <UpdatesDialog
+        open={updatesOpen}
+        onOpenChange={setUpdatesOpen}
+        onOpenJob={setOpenJobId}
+        onError={showError}
+      />
       <Notice message={notice?.message ?? null} tone={notice?.tone} onDismiss={dismissNotice} />
     </div>
   )

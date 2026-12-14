@@ -12,7 +12,7 @@ from app.config import settings
 from app.db import SessionLocal
 from app.errors import ConflictError
 from app.models import SyncRun
-from app.services import ai_triage
+from app.services import ai_triage, updates
 from app.services import sync as sync_service
 from app.sources.registry import active_sources
 from app.triage_config import config_path, load_config
@@ -25,6 +25,7 @@ def collect(session_factory=SessionLocal) -> None:
     with session_factory() as db:
         try:
             sync_service.run_sync(db, active_sources(), config)
+            updates.check(db)
         except ConflictError:
             return  # a collection started by the button is already running
     if settings.ai_triage_enabled:

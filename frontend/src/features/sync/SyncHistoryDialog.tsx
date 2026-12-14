@@ -6,6 +6,7 @@ import { api } from '../../api/jobs'
 import { Button3D } from '../../components/Button3D'
 import { DialogWindow } from '../../components/DialogWindow'
 import { EmptyState } from '../../components/EmptyState'
+import { RUN_LABEL } from '../../labels'
 import styles from './SyncHistoryDialog.module.css'
 
 type Props = {
@@ -26,7 +27,8 @@ export function SyncHistoryDialog({ open, onOpenChange, onMessage }: Props) {
   const client = useQueryClient()
   const runs = useQuery({ queryKey: ['sync-runs'], queryFn: api.syncRuns, enabled: open })
   const sources = useQuery({ queryKey: ['sources'], queryFn: api.sources, staleTime: Infinity })
-  const label = (key: string) => sources.data?.find((s) => s.key === key)?.label ?? key
+  const label = (key: string) =>
+    sources.data?.find((s) => s.key === key)?.label ?? RUN_LABEL[key] ?? key
   const rerun = useMutation({
     mutationFn: api.rerunTriage,
     onSuccess: ({ jobs_triaged }) =>

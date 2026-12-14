@@ -11,6 +11,8 @@ type Props = {
   onFiltersChange: (change: Partial<BoardFilters>) => void
   onNewJob: () => void
   onOpenRuns: () => void
+  onOpenUpdates: () => void
+  pendingUpdates: number
   syncing: boolean
   onSync: () => void
   theme: 'light' | 'dark'
@@ -59,6 +61,8 @@ export function MenuBar({
   onFiltersChange,
   onNewJob,
   onOpenRuns,
+  onOpenUpdates,
+  pendingUpdates,
   syncing,
   onSync,
   theme,
@@ -75,6 +79,9 @@ export function MenuBar({
           </Menu.Item>
           <Menu.Item className={styles.item} onSelect={onSync} disabled={syncing}>
             Buscar agora
+          </Menu.Item>
+          <Menu.Item className={styles.item} onSelect={onOpenUpdates}>
+            Atualizações{pendingUpdates > 0 ? ` (${pendingUpdates})` : ''}…
           </Menu.Item>
           <Menu.Item className={styles.item} onSelect={onOpenRuns}>
             Coletas…

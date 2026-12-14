@@ -5,7 +5,7 @@
 App local que reúne vagas de várias fontes num só lugar, guarda cada vaga uma única vez e acompanha
 cada candidatura num quadro kanban.
 
-> Em construção. As etapas 1 a 6 de 8 estão prontas: o esqueleto, o banco e a API, o quadro kanban com o tema desktop retrô, a primeira fonte (Himalayas) com triagem automática, e mais fontes (Gupy, We Work Remotely, sites das empresas salvas) com coleta automática, e os alertas de vaga do Gmail (LinkedIn, Glassdoor, Indeed).
+> Em construção. As etapas 1 a 7 de 8 estão prontas: o esqueleto, o banco e a API, o quadro kanban com o tema desktop retrô, a primeira fonte (Himalayas) com triagem automática, e mais fontes (Gupy, We Work Remotely, sites das empresas salvas) com coleta automática, os alertas de vaga do Gmail (LinkedIn, Glassdoor, Indeed) e as respostas das empresas lidas no Gmail.
 
 ## O que ele vai fazer
 
@@ -95,6 +95,22 @@ Configuração, uma vez, na sua própria conta Google:
 4. Entre: `cd backend && uv run python -m app.gmail login`. Abre uma página do Google no
    navegador. `uv run python -m app.gmail status` confere e `logout` apaga o token;
    revogue o acesso em myaccount.google.com/permissions.
+
+## Respostas das empresas (Atualizações)
+
+A cada coleta o app também lê, com o mesmo acesso ao Gmail, as respostas das suas
+candidaturas: e-mails de sistemas de recrutamento (Greenhouse, Lever, Ashby, Workday, Gupy,
+Sólides e outros) e e-mails que citam a empresa de uma vaga em que você se candidatou.
+Regras em português, inglês, espanhol e francês classificam cada um como recusa,
+entrevista, teste técnico, candidatura recebida ou outro, e ligam o e-mail a uma vaga pelo
+domínio do remetente, pelo nome da empresa ou pelo cargo.
+
+Nada muda sozinho: a janela Atualizações mostra cada resposta com o status sugerido, e
+Aceitar move a vaga e registra uma nota com a data e o assunto do e-mail. Uma resposta sem
+vaga correspondente espera você vincular. O banco guarda só remetente, assunto, data, um
+trecho curto e o ID da mensagem, nunca o corpo. Respostas que não trazem nada novo (a
+confirmação de uma vaga que já está em Aplicações, uma recusa que já está no quadro) não
+aparecem. A primeira verificação lê 30 dias para trás (`GMAIL_UPDATES_FIRST_DAYS` no `.env`).
 
 ## Verificações
 

@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     # Gmail alerts: the OAuth client downloaded from Google Cloud (never committed)
     # and the senders searched for each site.
     gmail_client_secrets: str = "credentials.json"
+    # First check for replies: how many days back to read.
+    gmail_updates_first_days: int = 30
     gmail_linkedin_senders: list[str] = [
         "jobalerts-noreply@linkedin.com",
         "jobs-noreply@linkedin.com",

@@ -16,6 +16,8 @@ export function useSync(onDone: (message: string, isError: boolean) => void) {
     onSettled: () => {
       client.invalidateQueries({ queryKey: ['board'] })
       client.invalidateQueries({ queryKey: ['sync-runs'] })
+      client.invalidateQueries({ queryKey: ['updates'] })
+      client.invalidateQueries({ queryKey: ['updates-count'] })
     },
   })
 }

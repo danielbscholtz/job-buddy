@@ -10,6 +10,7 @@ from app.errors import ApiError, ConflictError
 from app.schemas import UtcDatetime
 from app.services import ai_triage
 from app.services import sync as sync_service
+from app.services import updates as updates_service
 from app.sources.base import Source
 from app.sources.registry import active_sources
 from app.triage_config import TriageConfig, config_path, load_config
@@ -21,6 +22,11 @@ Db = Annotated[Session, Depends(get_db)]
 
 def get_sources() -> dict[str, Source]:
     return active_sources()
+
+
+def get_reply_checker():
+    # Replies from companies: one more run in sync_runs, after the job sources.
+    return updates_service.check
 
 
 def get_triage_config() -> TriageConfig:
@@ -70,6 +76,7 @@ def get_analyzer_factory():
 
 SessionFactory = Annotated[object, Depends(get_session_factory)]
 AnalyzerFactory = Annotated[object, Depends(get_analyzer_factory)]
+ReplyChecker = Annotated[object, Depends(get_reply_checker)]
 
 
 def _start_ai(session_factory, analyzer_factory, config: TriageConfig) -> bool:
@@ -84,11 +91,18 @@ def _start_ai(session_factory, analyzer_factory, config: TriageConfig) -> bool:
 
 @router.post("/sync", response_model=list[SyncRunOut])
 def sync_all(
-    db: Db, sources: Sources, config: Config, factory: SessionFactory, analyzer: AnalyzerFactory
+    db: Db,
+    sources: Sources,
+    config: Config,
+    factory: SessionFactory,
+    analyzer: AnalyzerFactory,
+    check_replies: ReplyChecker,
 ):
-    """Collect from every active source now. Slow: one request per term and page.
-    With the Claude analysis on, the new jobs that pass the rules are analyzed afterwards."""
+    """Collect from every active source now, then read the replies from companies.
+    Slow: one request per term and page. With the Claude analysis on, the new jobs
+    that pass the rules are analyzed afterwards."""
     runs = sync_service.run_sync(db, sources, config)
+    runs.append(check_replies(db))
     if settings.ai_triage_enabled:
         _start_ai(factory, analyzer, config)
     return runs
@@ -102,7 +116,10 @@ def sync_one(
     config: Config,
     factory: SessionFactory,
     analyzer: AnalyzerFactory,
+    check_replies: ReplyChecker,
 ):
+    if source == updates_service.SOURCE_KEY:
+        return [check_replies(db)]
     runs = sync_service.run_sync(db, sources, config, only=source)
     if settings.ai_triage_enabled:
         _start_ai(factory, analyzer, config)

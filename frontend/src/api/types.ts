@@ -116,3 +116,24 @@ export type SyncRun = {
   jobs_skipped: number
   error: string | null
 }
+
+export type UpdateCategory = 'rejection' | 'interview' | 'assessment' | 'received' | 'other'
+
+/** A reply from a company, waiting for a decision on the Atualizações screen. */
+export type Update = {
+  id: number
+  gmail_message_id: string
+  gmail_url: string
+  received_at: string
+  sender: string
+  subject: string
+  snippet: string
+  category: UpdateCategory
+  suggested_status: JobStatus | null
+  state: 'pending' | 'accepted' | 'dismissed'
+  job: { id: number; title: string; company: string; status: JobStatus } | null
+}
+
+export type JobListItem = { id: number; title: string; company: string; status: JobStatus }
+
+export type JobPage = { items: JobListItem[]; total: number; page: number; page_size: number }

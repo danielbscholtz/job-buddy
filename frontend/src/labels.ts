@@ -1,5 +1,5 @@
 // Display words only. Every rule (which column, which order, which dates) comes from the API.
-import type { JobStatus, Verdict, VerdictFilter, WorkMode } from './api/types'
+import type { JobStatus, UpdateCategory, Verdict, VerdictFilter, WorkMode } from './api/types'
 
 export const STATUS_LABEL: Record<JobStatus, string> = {
   new: 'Nova',
@@ -51,3 +51,14 @@ export function daysLabel(days: number): string {
   if (days === 0) return 'hoje'
   return days === 1 ? 'há 1 dia' : `há ${days} dias`
 }
+
+export const CATEGORY_LABEL: Record<UpdateCategory, string> = {
+  rejection: 'Recusa',
+  interview: 'Entrevista',
+  assessment: 'Teste técnico',
+  received: 'Candidatura recebida',
+  other: 'Outro',
+}
+
+/** Sources that are not job boards, for the Coletas table. */
+export const RUN_LABEL: Record<string, string> = { gmail_updates: 'Respostas (Gmail)' }

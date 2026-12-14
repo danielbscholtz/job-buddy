@@ -7,9 +7,10 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import settings
 from app.db import Base, get_db, make_engine
+from app.gmail.client import NotConnected
 from app.main import app
 from app.routers import sync as sync_router
-from app.services import ai_triage
+from app.services import ai_triage, updates
 from app.triage_config import load_config
 
 EXAMPLE_CONFIG = load_config(Path(__file__).parents[1] / "config" / "triage.example.yaml")
@@ -25,6 +26,14 @@ def no_real_claude(monkeypatch):
         raise AssertionError("A test tried to create a real Claude client")
 
     monkeypatch.setattr(ai_triage, "make_analyzer", refuse)
+
+
+def _not_connected():
+    raise NotConnected("Gmail não conectado (teste)")
+
+
+def _offline_reply_check(db):
+    return updates.check(db, client_factory=_not_connected)
 
 
 @pytest.fixture
@@ -52,6 +61,8 @@ def client(db_session) -> Iterator[TestClient]:
     app.dependency_overrides[sync_router.get_triage_config] = lambda: EXAMPLE_CONFIG
     # Background analysis must write to the test database, never the real one.
     app.dependency_overrides[sync_router.get_session_factory] = lambda: db_session
+    # Replies are never read from the developer's real Gmail.
+    app.dependency_overrides[sync_router.get_reply_checker] = lambda: _offline_reply_check
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { SOURCES, board, card, fakeApi, jobDetail, jsonResponse } from './test/fakeApi'
 import { renderApp } from './test/render'
+import type { Update } from './api/types'
 
 const column = (name: string) => screen.getByRole('region', { name })
 
@@ -340,5 +341,96 @@ describe('Claude analysis', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Analisar agora' }))
     expect(await within(dialog).findByText(/analisando… 0 prontas, 12 na fila/)).toBeInTheDocument()
     expect(calls.some((c) => c.method === 'POST' && c.path === '/api/triage/ai')).toBe(true)
+  })
+})
+
+describe('updates', () => {
+  const reply = (overrides: Partial<Update> = {}): Update => ({
+    id: 7,
+    gmail_message_id: 'abc',
+    gmail_url: 'https://mail.google.com/mail/u/0/#all/abc',
+    received_at: '2026-12-09T09:11:17Z',
+    sender: 'PostHog Hiring Team <no-reply@ashbyhq.com>',
+    subject: 'Your PostHog application',
+    snippet: "Unfortunately, we won't be progressing with your application.",
+    category: 'rejection',
+    suggested_status: 'rejected',
+    state: 'pending',
+    job: { id: 3, title: 'Technical Support Engineer', company: 'PostHog', status: 'applied' },
+    ...overrides,
+  })
+
+  test('the icon shows the count and Aceitar moves the job', async () => {
+    let pending = [reply()]
+    const calls = fakeApi({
+      'GET /api/board': () => jsonResponse(board({})),
+      'GET /api/sources': () => jsonResponse(SOURCES),
+      'GET /api/updates/count': () => jsonResponse({ pending: pending.length }),
+      'GET /api/updates': () => jsonResponse(pending),
+      'POST /api/updates/7/accept': () => {
+        pending = []
+        return jsonResponse(reply({ state: 'accepted' }))
+      },
+    })
+    const { user } = renderApp()
+
+    const icon = await screen.findByRole('button', { name: /Atualizações/ })
+    await waitFor(() => expect(within(icon).getByText('1')).toBeInTheDocument())
+    await user.dblClick(icon)
+
+    const item = await screen.findByRole('listitem', { name: 'Your PostHog application' })
+    expect(within(item).getByText('Recusa', { selector: 'span' })).toBeInTheDocument()
+    expect(within(item).getByText(/Technical Support Engineer · PostHog/)).toBeInTheDocument()
+    await user.click(within(item).getByRole('button', { name: 'Aceitar: Mover para Recusada' }))
+
+    await waitFor(() =>
+      expect(calls.some((c) => c.method === 'POST' && c.path === '/api/updates/7/accept')).toBe(
+        true,
+      ),
+    )
+    expect(await screen.findByText(/Nenhuma resposta para revisar/)).toBeInTheDocument()
+  })
+
+  test('a reply without a job is linked before it can be accepted', async () => {
+    let current = reply({
+      sender: 'Quality Digital <no-reply@gupy.com.br>',
+      subject: 'Banco Quality Digital',
+      job: null,
+    })
+    const calls = fakeApi({
+      'GET /api/board': () => jsonResponse(board({})),
+      'GET /api/sources': () => jsonResponse(SOURCES),
+      'GET /api/updates/count': () => jsonResponse({ pending: 1 }),
+      'GET /api/updates': () => jsonResponse([current]),
+      'GET /api/jobs': () =>
+        jsonResponse({
+          items: [{ id: 9, title: 'Dev Jr Golang', company: 'Quality Digital', status: 'applied' }],
+          total: 1,
+          page: 1,
+          page_size: 50,
+        }),
+      'PATCH /api/updates/7': () => {
+        current = reply({
+          ...current,
+          job: { id: 9, title: 'Dev Jr Golang', company: 'Quality Digital', status: 'applied' },
+        })
+        return jsonResponse(current)
+      },
+    })
+    const { user } = renderApp()
+    await user.dblClick(await screen.findByRole('button', { name: /Atualizações/ }))
+
+    const item = await screen.findByRole('listitem', { name: 'Banco Quality Digital' })
+    expect(within(item).getByRole('button', { name: /Aceitar/ })).toBeDisabled()
+    expect(within(item).getByRole('textbox')).toHaveValue('Quality Digital')
+    const select = within(item).getByRole('combobox', { name: 'Vaga' })
+    await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(2))
+    await user.selectOptions(select, '9')
+    await user.click(within(item).getByRole('button', { name: 'Vincular' }))
+
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ job_id: 9 }),
+    )
+    await waitFor(() => expect(within(item).getByRole('button', { name: /Aceitar/ })).toBeEnabled())
   })
 })
