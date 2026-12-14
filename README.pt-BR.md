@@ -2,35 +2,125 @@
 
 # Job Buddy
 
-App local que reúne vagas de várias fontes num só lugar, guarda cada vaga uma única vez e acompanha
-cada candidatura num quadro kanban.
+[![CI](https://github.com/danielbscholtz/job-buddy/actions/workflows/ci.yml/badge.svg)](https://github.com/danielbscholtz/job-buddy/actions/workflows/ci.yml)
 
-> Em construção. As etapas 1 a 7 de 8 estão prontas: o esqueleto, o banco e a API, o quadro kanban com o tema desktop retrô, a primeira fonte (Himalayas) com triagem automática, e mais fontes (Gupy, We Work Remotely, sites das empresas salvas) com coleta automática, os alertas de vaga do Gmail (LinkedIn, Glassdoor, Indeed) e as respostas das empresas lidas no Gmail.
+App local que reúne vagas de várias fontes num só lugar, guarda cada vaga uma única vez, avalia
+cada uma contra o seu perfil e acompanha cada candidatura num quadro kanban, inclusive as
+respostas das empresas lidas no Gmail.
 
-## O que ele vai fazer
+![Job Buddy: aceitar a resposta de uma empresa move a vaga para Entrevista e registra uma nota](docs/images/demo.gif)
 
-- Coletar vagas dos alertas no Gmail (LinkedIn, Glassdoor, Indeed) e de APIs e feeds públicos
-  (Himalayas, Gupy, We Work Remotely), sob demanda e a cada 4 horas.
-- Dar um veredito para cada vaga (GO, GO com ressalvas, NO-GO) com regras num arquivo de configuração.
-- Ler no Gmail as respostas das empresas (recusas, entrevistas, testes) e sugerir o novo status para
-  você confirmar.
-- Mostrar tudo num quadro kanban com arrastar e soltar.
+*Dados de demonstração: todas as empresas e vagas mostradas são fictícias.*
+
+## O problema
+
+Uma busca por vaga remota se espalha por uma dúzia de lugares: alertas do LinkedIn, Glassdoor e
+Indeed na caixa de entrada, sites de vagas, portais brasileiros (Gupy, Sólides), as páginas de
+carreira das empresas que você acompanha. A mesma vaga aparece três vezes, a maioria não serve, e
+as respostas (uma recusa, um convite para entrevista) chegam semanas depois no meio de outros
+e-mails, então a planilha de candidaturas está sempre desatualizada.
+
+O Job Buddy faz esse controle:
+
+- **Coleta** de todas as fontes sob demanda e a cada 4 horas, e grava cada vaga uma vez só.
+- **Faz a triagem** de cada vaga com regras num arquivo de configuração (trilha do cargo, anos
+  pedidos, idioma, local, idade): GO, GO com ressalvas ou NO-GO. Opcionalmente, o Claude confere
+  cada requisito contra o perfil.
+- **Acompanha** as candidaturas num kanban com arrastar e soltar, notas, favoritas e lixeira.
+- **Lê as respostas das empresas** no Gmail, classifica (recusa, entrevista, teste, recebida) e
+  liga cada uma à sua vaga. Nada muda até você aceitar.
 
 Tudo roda em `127.0.0.1`. O acesso ao Gmail é só leitura e o token fica no cofre do sistema.
 
-## Stack
+| Quadro | Respostas das empresas | Detalhe da vaga |
+| --- | --- | --- |
+| ![Quadro](docs/images/board.png) | ![Atualizações](docs/images/updates.png) | ![Detalhe da vaga com a análise do Claude](docs/images/detail.png) |
 
-| Camada   | Tecnologia                                        |
-| -------- | ------------------------------------------------- |
-| Frontend | React, Vite, TypeScript, TanStack Query, dnd-kit, Radix UI |
-| Backend  | Python 3.12, FastAPI, Pydantic                    |
-| Banco    | SQLite, SQLAlchemy 2.0, Alembic                   |
-| Testes   | pytest, Vitest                                    |
-| Qualidade | Ruff, ESLint, Prettier, gitleaks                 |
+A interface é em português, com tema de desktop retrô (claro e escuro).
 
-## Como rodar
+## Experimente a demo (sem Gmail)
 
 Requisitos: Python 3.12 com [uv](https://docs.astral.sh/uv/) e Node.js 22 ou mais novo.
+
+```bash
+cd backend
+uv sync
+uv run python scripts/seed.py    # cria o demo.db com 18 vagas fictícias
+DATABASE_URL=sqlite:///./demo.db SYNC_INTERVAL_HOURS=0 \
+  uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+```bash
+cd frontend
+npm install
+npm run dev                      # http://127.0.0.1:5173
+```
+
+A demo tem vagas em todas as colunas, uma análise do Claude, notas e duas respostas esperando em
+Atualizações. Pare o backend antes de rodar o `seed.py` de novo: ele substitui o `demo.db`.
+O script nunca mexe no `job_buddy.db`.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    subgraph Fontes
+        A[APIs e feeds públicos<br/>Himalayas, Gupy, Sólides,<br/>We Work Remotely,<br/>Ashby, Greenhouse, Lever]
+        G[Gmail, só leitura<br/>alertas LinkedIn, Glassdoor, Indeed<br/>respostas das empresas]
+    end
+    subgraph Backend [Backend: FastAPI em 127.0.0.1:8000]
+        S[Coletores<br/>a cada 4 h + sob demanda]
+        T[Regras de triagem<br/>triage.yaml]
+        C[Análise opcional do Claude]
+        R[Classificador de respostas<br/>regras em pt, en, es, fr]
+        DB[(SQLite)]
+    end
+    UI[Frontend React<br/>kanban, Atualizações]
+    A --> S
+    G --> S
+    G --> R
+    S --> T --> DB
+    T -.-> C -.-> DB
+    R --> DB
+    DB <--> UI
+```
+
+| Camada   | Tecnologia |
+| -------- | ---------- |
+| Frontend | React, Vite, TypeScript, TanStack Query, dnd-kit, Radix UI |
+| Backend  | Python 3.12, FastAPI, Pydantic, APScheduler, httpx |
+| Banco    | SQLite, SQLAlchemy 2.0, Alembic |
+| Gmail    | OAuth com `gmail.readonly`, token no cofre do sistema |
+| IA (opcional) | SDK da Anthropic, Claude Haiku |
+| Testes   | pytest, Vitest, GitHub Actions |
+| Qualidade | Ruff, ESLint, Prettier, gitleaks |
+
+## Decisões técnicas
+
+- **SQLite.** Uma pessoa, uma máquina: um arquivo só não precisa de servidor, é fácil de
+  copiar e aguenta dezenas de milhares de vagas. SQLAlchemy e Alembic deixam a troca por
+  PostgreSQL como mudança de configuração. Uma chave única em (fonte, id externo) é o que
+  garante cada vaga uma vez só, mesmo que a fonte mande de novo.
+- **Gmail só leitura.** O app pede só `gmail.readonly`, busca só os remetentes dos alertas e os
+  sistemas de recrutamento e nunca guarda o corpo de um e-mail: das respostas ele guarda
+  remetente, assunto, data, um trecho curto e o ID da mensagem. O token fica no cofre do
+  sistema, não em arquivo.
+- **Parsers que aguentam mudança de modelo.** Cada parser de alerta se ancora na parte mais
+  estável do e-mail, o link da vaga com o id (`/jobs/view/<id>` no LinkedIn), lê a parte em
+  texto puro e trata o resto como opcional. Um e-mail que falha é contado e pulado, não a
+  coleta inteira, e a janela Coletas mostra e-mails lidos contra vagas encontradas por fonte,
+  então uma mudança de modelo aparece como "11 lidos, 0 encontradas" em vez de silêncio. Cada
+  parser é testado com e-mails de alerta salvos, anonimizados.
+- **Regras primeiro, IA opcional.** A triagem e a classificação das respostas são regras
+  simples, testáveis e de graça. O Claude só acrescenta a conferência requisito por requisito
+  das vagas que já passaram pelas regras, vem desligado, e quem transforma a resposta dele em
+  veredito é o código, não o modelo.
+- **Nada muda pelas suas costas.** Uma resposta sugere um status; só o Aceitar move a vaga, e
+  ele deixa uma nota dizendo qual e-mail fez isso.
+- **Respeito às fontes.** Só APIs e feeds públicos, com pausa entre as requisições; nada de
+  raspar páginas atrás de login nem contornar proteção contra robôs.
+
+## Como rodar com os seus dados
 
 ```bash
 # backend, em http://127.0.0.1:8000 (documentação da API em /docs)
@@ -58,7 +148,8 @@ janela Coletas avalia de novo as vagas abertas.
 Com o backend aberto, ele também coleta de todas as fontes ativas a cada 4 horas
 (`SYNC_INTERVAL_HOURS` no `backend/.env`; 0 desliga) e, ao abrir, recupera o atraso se a última
 coleta for mais antiga que isso. Fontes: Himalayas (API pública), Gupy (vagas remotas da página
-pública de busca), Sólides (vagas remotas da API de busca do portal, com os termos da Gupy), We Work Remotely (feeds RSS por categoria) e os sites de carreira listados em
+pública de busca), Sólides (vagas remotas da API de busca do portal, com os termos da Gupy), We Work
+Remotely (feeds RSS por categoria) e os sites de carreira listados em
 `collection.company_sites` (APIs do Ashby, Greenhouse e Lever).
 
 As regras encaixam cada cargo numa trilha do perfil (por exemplo desenvolvimento back-end
@@ -73,7 +164,6 @@ desligado e usa a API paga do Claude, cobrada à parte dos planos do claude.ai: 
 
 As vagas da Himalayas vêm da [API pública](https://himalayas.app/docs/remote-jobs-api),
 apontam para o anúncio original e ficam só na sua máquina.
-
 
 ## Alertas do Gmail (LinkedIn, Glassdoor, Indeed)
 
@@ -114,9 +204,11 @@ aparecem. A primeira verificação lê 30 dias para trás (`GMAIL_UPDATES_FIRST_
 
 ## Verificações
 
+As mesmas verificações rodam no GitHub Actions a cada push.
+
 ```bash
 cd backend && uv run pytest && uv run ruff check . && uv run ruff format --check .
-cd frontend && npm test && npm run lint && npm run build
+cd frontend && npm test && npm run lint && npm run format:check && npm run build
 ```
 
 Rode `pre-commit install` uma vez depois de clonar. Antes de cada commit, o gitleaks bloqueia
