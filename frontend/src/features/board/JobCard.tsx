@@ -26,43 +26,19 @@ function dateLine(card: BoardCard, column: ColumnKey): string {
   return `aplicada ${daysLabel(card.days_since_applied)}`
 }
 
-export function JobCard({
-  card,
-  column,
-  columns,
-  sourceLabel,
-  draggable,
-  onOpen,
-  onMove,
-  onToggleFavorite,
-}: Props) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: card.id,
-    data: { card, column },
-    disabled: !draggable,
-  })
+type BodyProps = {
+  card: BoardCard
+  column: ColumnKey
+  columns: BoardColumn[]
+  sourceLabel: string
+  onMove: (card: BoardCard, from: ColumnKey, to: ColumnKey) => void
+  onToggleFavorite: (card: BoardCard) => void
+}
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    listeners?.onKeyDown?.(event)
-    if (event.key === 'Enter' && !event.defaultPrevented) {
-      event.preventDefault()
-      onOpen(card.id)
-    }
-  }
-
+function CardBody({ card, column, columns, sourceLabel, onMove, onToggleFavorite }: BodyProps) {
   const showVerdict = column === 'found'
   return (
-    <article
-      ref={setNodeRef}
-      className={[styles.card, isDragging && styles.dragging].filter(Boolean).join(' ')}
-      style={{ transform: CSS.Translate.toString(transform) }}
-      {...attributes}
-      {...listeners}
-      aria-roledescription={draggable ? 'cartão arrastável' : 'cartão'}
-      aria-label={`${card.title}, ${card.company}`}
-      onKeyDown={handleKeyDown}
-      onClick={() => onOpen(card.id)}
-    >
+    <>
       <div className={styles.top}>
         <h4 className={styles.title}>{card.title}</h4>
         <FavoriteStar active={card.is_favorite} onToggle={() => onToggleFavorite(card)} />
@@ -125,6 +101,70 @@ export function JobCard({
           </Menu.Portal>
         </Menu.Root>
       </div>
+    </>
+  )
+}
+
+export function JobCard({
+  card,
+  column,
+  columns,
+  sourceLabel,
+  draggable,
+  onOpen,
+  onMove,
+  onToggleFavorite,
+}: Props) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+    id: card.id,
+    data: { card, column },
+    disabled: !draggable,
+  })
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    listeners?.onKeyDown?.(event)
+    if (event.key === 'Enter' && !event.defaultPrevented) {
+      event.preventDefault()
+      onOpen(card.id)
+    }
+  }
+
+  return (
+    <article
+      ref={setNodeRef}
+      className={[styles.card, isDragging && styles.dragging].filter(Boolean).join(' ')}
+      style={{ transform: isDragging ? undefined : CSS.Translate.toString(transform) }}
+      {...attributes}
+      {...listeners}
+      aria-roledescription={draggable ? 'cartão arrastável' : 'cartão'}
+      aria-label={`${card.title}, ${card.company}`}
+      onKeyDown={handleKeyDown}
+      onClick={() => onOpen(card.id)}
+    >
+      <CardBody
+        card={card}
+        column={column}
+        columns={columns}
+        sourceLabel={sourceLabel}
+        onMove={onMove}
+        onToggleFavorite={onToggleFavorite}
+      />
+    </article>
+  )
+}
+
+/** Floating copy rendered in the DragOverlay, free of the column's scroll clipping. */
+export function JobCardPreview({ card, column, columns, sourceLabel }: BodyProps) {
+  return (
+    <article className={`${styles.card} ${styles.overlay}`} style={{ pointerEvents: 'none' }}>
+      <CardBody
+        card={card}
+        column={column}
+        columns={columns}
+        sourceLabel={sourceLabel}
+        onMove={() => {}}
+        onToggleFavorite={() => {}}
+      />
     </article>
   )
 }

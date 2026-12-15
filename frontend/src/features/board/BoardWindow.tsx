@@ -1,10 +1,12 @@
 import {
   DndContext,
+  DragOverlay,
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
+  type DragStartEvent,
 } from '@dnd-kit/core'
 import { useQuery } from '@tanstack/react-query'
 import { Plus, Search } from 'lucide-react'
@@ -17,6 +19,7 @@ import { Window } from '../../components/Window'
 import { NARROW, useMediaQuery } from '../../hooks/useMediaQuery'
 import { VERDICT_FILTERS } from '../../labels'
 import { BoardColumnView } from './BoardColumnView'
+import { JobCardPreview } from './JobCard'
 import { announcements, columnCoordinates, instructions } from './keyboard'
 import { useBoard } from './useBoard'
 import styles from './BoardWindow.module.css'
@@ -53,6 +56,7 @@ export function BoardWindow({
   onTabChange,
 }: Props) {
   const narrow = useMediaQuery(NARROW)
+  const [active, setActive] = useState<{ card: BoardCard; column: ColumnKey } | null>(null)
   const [search, setSearch] = useState(filters.q)
   const debouncedSearch = useDebounced(search, 250)
   const { board, move, favorite, loadMore } = useBoard(filters, onError)
@@ -89,8 +93,14 @@ export function BoardWindow({
     if (from !== to) move.mutate({ card, from, to })
   }
 
-  const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    const data = active.data.current as { card: BoardCard; column: ColumnKey } | undefined
+  const handleDragStart = ({ active: started }: DragStartEvent) => {
+    const data = started.data.current as { card: BoardCard; column: ColumnKey } | undefined
+    setActive(data ?? null)
+  }
+
+  const handleDragEnd = ({ active: ended, over }: DragEndEvent) => {
+    const data = ended.data.current as { card: BoardCard; column: ColumnKey } | undefined
+    setActive(null)
     if (!data || !over) return
     handleMove(data.card, data.column, over.id as ColumnKey)
   }
@@ -196,13 +206,27 @@ export function BoardWindow({
         ) : (
           <DndContext
             sensors={sensors}
+            onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
+            onDragCancel={() => setActive(null)}
             accessibility={{
               announcements: announcements(columns),
               screenReaderInstructions: instructions,
             }}
           >
             <div className={styles.columns}>{columnViews}</div>
+            <DragOverlay>
+              {active && (
+                <JobCardPreview
+                  card={active.card}
+                  column={active.column}
+                  columns={columns}
+                  sourceLabel={sourceLabels[active.card.source] ?? active.card.source}
+                  onMove={() => {}}
+                  onToggleFavorite={() => {}}
+                />
+              )}
+            </DragOverlay>
           </DndContext>
         ))}
     </Window>
