@@ -232,7 +232,7 @@ def test_a_caveat_from_the_rules_survives_a_go_from_claude():
     assert ai_triage.combined_verdict(Verdict.GO_CAVEATS, Verdict.NO_GO) == Verdict.NO_GO
 
 
-def test_claude_does_not_pull_down_an_always_go_job(db_session):
+def test_claude_turns_an_always_go_job_into_a_caveat_not_a_no_go(db_session):
     from app.services.triage import ALWAYS_GO_REASON
 
     with db_session() as db:
@@ -244,5 +244,24 @@ def test_claude_does_not_pull_down_an_always_go_job(db_session):
     with db_session() as db:
         job = db.get(Job, junior)
         assert job.ai_verdict == "no_go"
-        assert job.verdict == "go"
+        assert job.verdict == "go_caveats"
+        assert job.verdict_reasons[0].startswith("Claude: NO-GO")
         assert ALWAYS_GO_REASON in job.verdict_reasons
+
+
+def test_automatic_runs_skip_failed_jobs_and_the_button_retries_them(db_session):
+    with db_session() as db:
+        failed = add_job(db, "Refused", verdict="go")
+        db.get(Job, failed).ai_error = "O Claude recusou analisar esta vaga"
+        fresh = add_job(db, "Fresh", verdict="go")
+        db.commit()
+    analyzer = FakeAnalyzer({"Refused": analysis(), "Fresh": analysis()})
+    run = analyze_pending(db_session, analyzer, "perfil", limit=10, workers=1, retry_failed=False)
+    assert run.analyzed == 1
+    with db_session() as db:
+        assert db.get(Job, fresh).ai_checked_at is not None
+        assert db.get(Job, failed).ai_checked_at is None
+    run = analyze_pending(db_session, analyzer, "perfil", limit=10, workers=1, retry_failed=True)
+    assert run.analyzed == 1
+    with db_session() as db:
+        assert db.get(Job, failed).ai_error is None

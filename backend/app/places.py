@@ -32,3 +32,38 @@ def split_places(text: str) -> list[str]:
 
 def names(places: list[str], word: str) -> bool:
     return any(re.search(rf"\b{re.escape(word.lower())}\b", p) for p in places)
+
+
+# Brazilian states (names and two-letter codes) and the cities job alerts name most,
+# for alert jobs that carry only a place: "Campinas", "Brasília, DF", "Ancaster".
+_BRAZIL = """
+    brasil|brazil|acre|alagoas|amapá|amazonas|bahia|ceará|distrito federal|espírito santo|
+    goiás|maranhão|mato grosso|mato grosso do sul|minas gerais|pará|paraíba|paraná|
+    pernambuco|piauí|rio de janeiro|rio grande do norte|rio grande do sul|rondônia|roraima|
+    santa catarina|são paulo|sergipe|tocantins|
+    ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to|
+    rio branco|maceió|macapá|manaus|salvador|fortaleza|brasília|vitória|goiânia|são luís|
+    cuiabá|campo grande|belo horizonte|belém|joão pessoa|curitiba|recife|teresina|natal|
+    porto alegre|porto velho|boa vista|florianópolis|aracaju|palmas|campinas|guarulhos|
+    santos|são bernardo do campo|santo andré|osasco|barueri|sorocaba|ribeirão preto|
+    são josé dos campos|jundiaí|piracicaba|bauru|londrina|maringá|joinville|blumenau|
+    caxias do sul|pelotas|uberlândia|juiz de fora|contagem|niterói|duque de caxias|
+    nova iguaçu|feira de santana|campina grande|caruaru|olinda|jaboatão dos guararapes|
+    vila velha|serra|cariacica|anápolis|aparecida de goiânia|itajaí|chapecó|cascavel|
+    foz do iguaçu|ponta grossa|são carlos|são josé|taubaté|alphaville|tamboré|
+    são josé do rio preto|indaiatuba|valinhos|hortolândia|sumaré|americana|limeira
+    """
+BRAZIL_PLACES = frozenset(re.split(r"\s*\|\s*", _BRAZIL.strip()))
+
+
+def place_is_known(location: str, accepted_regions: list[str]) -> bool:
+    """True when the location is in Brazil, an accepted region or leaves the country open."""
+    places = split_places(location)
+    if not places:
+        return False
+    for place in places:
+        if place in BRAZIL_PLACES or any(word in place for word in OPEN_PLACES):
+            return True
+        if any(names([place], region) for region in ["brasil", "brazil", *accepted_regions]):
+            return True
+    return False

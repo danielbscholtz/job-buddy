@@ -79,13 +79,17 @@ AnalyzerFactory = Annotated[object, Depends(get_analyzer_factory)]
 ReplyChecker = Annotated[object, Depends(get_reply_checker)]
 
 
-def _start_ai(session_factory, analyzer_factory, config: TriageConfig) -> bool:
+def _start_ai(
+    session_factory, analyzer_factory, config: TriageConfig, retry_failed: bool = False
+) -> bool:
+    """After a collection only new jobs; the button also retries the failed ones."""
     return ai_triage.start_in_background(
         session_factory,
         analyzer_factory,
         config.profile,
         settings.ai_max_jobs_per_run,
         settings.ai_workers,
+        retry_failed,
     )
 
 
@@ -162,6 +166,6 @@ def start_ai(
         raise ApiError("A análise com Claude está desligada (AI_TRIAGE_ENABLED no backend/.env)")
     if not config.profile.strip():
         raise ApiError("Escreva o perfil em config/triage.yaml antes de usar a análise")
-    if not _start_ai(factory, analyzer, config):
+    if not _start_ai(factory, analyzer, config, retry_failed=True):
         raise ConflictError("Já existe uma análise em andamento")
     return ai_status(db)

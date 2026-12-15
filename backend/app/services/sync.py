@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.domain import MANUAL_SOURCE, JobStatus, Verdict
 from app.errors import ConflictError, NotFoundError
 from app.models import Job, SyncRun, utcnow
-from app.services.ai_triage import ai_reasons, combined_verdict
+from app.services.ai_triage import ai_reasons, claude_note, merged_verdict
 from app.services.collection import rejection
 from app.services.company_sites import SiteReader, SiteState, make_reader, state_of
 from app.services.triage import ALWAYS_GO_REASON, TriageInput, triage
@@ -52,13 +52,13 @@ def _apply(job: Job, config: TriageConfig, candidate: JobCandidate | None = None
     result = triage(_triage_input(job, candidate), config)
     job.track = result.track
     job.fit_score = result.fit_score
-    if ALWAYS_GO_REASON in result.reasons:
-        job.verdict = Verdict.GO
-        job.verdict_reasons = result.reasons + ai_reasons(job.ai_requirements)
-    elif result.verdict != Verdict.NO_GO and job.ai_verdict:
-        # Passed the rules and Claude already read it: the stricter of the two decides.
-        job.verdict = combined_verdict(result.verdict, job.ai_verdict)
-        job.verdict_reasons = ai_reasons(job.ai_requirements) + result.reasons
+    if result.verdict != Verdict.NO_GO and job.ai_verdict:
+        # Passed the rules and Claude already read it: the stricter of the two decides,
+        # except that a job its track always lets in drops to GO with caveats at most.
+        always_go = ALWAYS_GO_REASON in result.reasons
+        job.verdict = merged_verdict(result.verdict, job.ai_verdict, always_go)
+        note = claude_note(job.ai_verdict, job.ai_coverage) if always_go else []
+        job.verdict_reasons = note + ai_reasons(job.ai_requirements) + result.reasons
     else:
         job.verdict = result.verdict
         job.verdict_reasons = result.reasons
@@ -83,10 +83,10 @@ def _save(
                 | (Job.url == url)
             )
         )
-        # The same job from another source (Himalayas and the company's own site).
+        # The same job again: from another source (Himalayas and the company's own
+        # site) or reposted on the same one under a new id (Glassdoor does this).
         twin = db.scalar(
             select(Job.id).where(
-                Job.source != source.key,
                 func.lower(Job.company) == candidate.company.strip().lower(),
                 func.lower(Job.title) == candidate.title.strip().lower(),
             )
@@ -152,6 +152,7 @@ def run_sync(
     try:
         chosen = [sources[only]] if only else list(sources.values())
         runs = [_run_one(db, source, config, now) for source in chosen]
+        mark_repeats(db)
         age_out(db, config, now)
         return runs
     finally:
@@ -174,8 +175,31 @@ def rerun_triage(db: Session, config: TriageConfig) -> int:
     for job in jobs:
         _apply(job, config)
     db.commit()
+    mark_repeats(db)
     age_out(db, config)
     return len(jobs)
+
+
+REPEAT_REASON = "Repetida da vaga #{}"
+
+
+def mark_repeats(db: Session) -> int:
+    """Jobs in Encontradas that repeat an older one (same company and title, any status),
+    saved before the twin check covered reposts on the same source, become NO-GO. The
+    person can still set the verdict by hand."""
+    jobs = db.scalars(select(Job).order_by(Job.id)).all()
+    first: dict[tuple[str, str], int] = {}
+    changed = 0
+    for job in jobs:
+        key = (job.company.strip().lower(), job.title.strip().lower())
+        original = first.setdefault(key, job.id)
+        if original == job.id or job.status != JobStatus.NEW or job.verdict == Verdict.NO_GO:
+            continue
+        job.verdict = Verdict.NO_GO
+        job.verdict_reasons = [REPEAT_REASON.format(original), *(job.verdict_reasons or [])]
+        changed += 1
+    db.commit()
+    return changed
 
 
 def age_out(

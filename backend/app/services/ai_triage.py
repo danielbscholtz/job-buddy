@@ -190,14 +190,20 @@ def listing_text(job: Job) -> str:
     return "\n".join(parts)
 
 
-def pending_query():
-    """Collected jobs still in Encontradas that passed the rules and were never analyzed."""
-    return select(Job.id).where(
+def pending_query(retry_failed: bool = True):
+    """Collected jobs still in Encontradas that passed the rules and were never analyzed.
+
+    retry_failed=False leaves out the ones whose analysis already failed: the automatic
+    runs skip them, so a listing Claude always refuses is not paid for every 4 hours.
+    "Analisar agora" tries them again.
+    """
+    query = select(Job.id).where(
         Job.status == JobStatus.NEW,
         Job.ai_checked_at.is_(None),
         Job.verdict != Verdict.NO_GO,
         Job.description.is_not(None),
     )
+    return query if retry_failed else query.where(Job.ai_error.is_(None))
 
 
 def count_pending(db: Session) -> int:
@@ -212,6 +218,21 @@ def combined_verdict(rules: Verdict, ai: Verdict) -> Verdict:
     return max(Verdict(rules), Verdict(ai), key=_SEVERITY.__getitem__)
 
 
+def merged_verdict(rules: Verdict, ai: Verdict, always_go: bool) -> Verdict:
+    """combined_verdict, except a job its track always lets in drops to GO with caveats
+    at most: Claude's doubts show on the card instead of hiding it."""
+    verdict = combined_verdict(rules, ai)
+    return Verdict.GO_CAVEATS if always_go and verdict == Verdict.NO_GO else verdict
+
+
+def claude_note(ai_verdict: str | None, coverage_: int | None) -> list[str]:
+    """For an always-GO job that Claude would have left out: say so on the card."""
+    if ai_verdict != Verdict.NO_GO:
+        return []
+    share = f" ({coverage_}% dos requisitos)" if coverage_ is not None else ""
+    return [f"Claude: NO-GO{share}"]
+
+
 def save_analysis(job: Job, analysis: JobAnalysis, model: str) -> None:
     requirements = [r.model_dump() for r in analysis.requirements]
     job.ai_verdict = verdict_for(analysis)
@@ -221,13 +242,19 @@ def save_analysis(job: Job, analysis: JobAnalysis, model: str) -> None:
     job.ai_model = model
     job.ai_checked_at = utcnow()
     job.ai_error = None
-    # The rules already passed this job (its verdict is still theirs here). A job the
-    # rules let in as GO no matter what stays GO; the analysis only adds the match.
-    if ALWAYS_GO_REASON not in (job.verdict_reasons or []):
-        job.verdict = combined_verdict(job.verdict, job.ai_verdict)
-    job.verdict_reasons = ai_reasons(requirements) + [
-        r for r in job.verdict_reasons or [] if not r.startswith(("Falta:", "Parcial:"))
-    ]
+    # The rules already passed this job (its verdict is still theirs here).
+    always_go = ALWAYS_GO_REASON in (job.verdict_reasons or [])
+    job.verdict = merged_verdict(job.verdict, job.ai_verdict, always_go)
+    note = claude_note(job.ai_verdict, job.ai_coverage) if always_go else []
+    job.verdict_reasons = (
+        note
+        + ai_reasons(requirements)
+        + [
+            r
+            for r in job.verdict_reasons or []
+            if not r.startswith(("Falta:", "Parcial:", "Claude:"))
+        ]
+    )
 
 
 @dataclass
@@ -251,6 +278,7 @@ def analyze_pending(
     profile: str,
     limit: int,
     workers: int = 4,
+    retry_failed: bool = True,
 ) -> RunState:
     """Analyzes up to `limit` pending jobs. One run at a time; returns this run's counts."""
     if not _run_lock.acquire(blocking=False):
@@ -260,7 +288,10 @@ def analyze_pending(
     stop = threading.Event()
     try:
         with session_factory() as db:
-            ids = list(db.scalars(pending_query().order_by(Job.fit_score.desc()).limit(limit)))
+            query = pending_query(retry_failed)
+            # Failed ones last: they do not take the places of jobs never tried.
+            ordered = query.order_by(Job.ai_error.is_not(None), Job.fit_score.desc())
+            ids = list(db.scalars(ordered.limit(limit)))
 
         def work(job_id: int) -> None:
             if stop.is_set():
@@ -305,6 +336,7 @@ def start_in_background(
     profile: str,
     limit: int,
     workers: int,
+    retry_failed: bool = False,
 ) -> bool:
     """Starts a run on a thread; False when one is already going."""
     if is_running():
@@ -317,7 +349,7 @@ def start_in_background(
             state.last_error = _stop_message(error)
             return
         try:
-            analyze_pending(session_factory, analyzer, profile, limit, workers)
+            analyze_pending(session_factory, analyzer, profile, limit, workers, retry_failed)
         except RuntimeError:
             pass  # another run started in between
         except Exception as error:  # noqa: BLE001 - the thread must report, not crash silently

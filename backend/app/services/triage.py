@@ -9,7 +9,7 @@ import re
 from dataclasses import dataclass, field
 
 from app.domain import Verdict, WorkMode
-from app.places import FOREIGN_PLACES, OPEN_PLACES, names, split_places
+from app.places import FOREIGN_PLACES, OPEN_PLACES, names, place_is_known, split_places
 from app.triage_config import TriageConfig
 
 _CURRENCY_CODES = r"\b(USD|EUR|BRL|CAD|GBP|AUD|NZD|INR|PHP|MXN|ARS|COP|CLP|PLN|CHF|SGD|ZAR)\b"
@@ -28,7 +28,9 @@ class TriageInput:
     location_restrictions: list[str] = field(default_factory=list)
 
 
-# Marks a job that enters as GO whatever else the rules or Claude find.
+# Marks a job whose title the track always lets in: its level and the years it asks
+# never rule it out (a caveat at most), but hard rules (place, currency, relocation)
+# and Claude's analysis still count.
 ALWAYS_GO_REASON = "Entra sempre como GO (regra da trilha)"
 
 
@@ -202,6 +204,17 @@ def _travel_caveat(description: str, config: TriageConfig) -> str | None:
     return None
 
 
+def _place_caveat(job: TriageInput, config: TriageConfig) -> str | None:
+    """Alert jobs carry no description, only a place: say what is left to confirm."""
+    if job.description:
+        return None
+    if not place_is_known(job.location, config.hiring.accepted_regions):
+        return f"Local não reconhecido como Brasil ({job.location or 'sem local'}); confira o país"
+    if job.work_mode == WorkMode.UNKNOWN:
+        return f"Modalidade não informada (local: {job.location}); confira se é remota"
+    return None
+
+
 def fit_score(job: TriageInput, config: TriageConfig) -> int:
     title = job.title
     body = " ".join(filter(None, [job.title, job.description]))
@@ -243,8 +256,9 @@ def triage(job: TriageInput, config: TriageConfig) -> TriageResult:
     if hiring_failure:
         failures.append(hiring_failure)
 
+    requirement_failures = _check_requirements(job.description, config) if job.description else []
+    failures += requirement_failures
     if job.description:
-        failures += _check_requirements(job.description, config)
         for rule in config.relocation:
             if rule.search(job.description):
                 failures.append(rule.reason)
@@ -255,16 +269,30 @@ def triage(job: TriageInput, config: TriageConfig) -> TriageResult:
     # Caveats read the title too: some only say "híbrido" there.
     title_and_text = f"{job.title}\n{job.description or ''}"
     caveats += [rule.reason for rule in config.caveats if rule.search(title_and_text)]
+    place = _place_caveat(job, config)
+    if place:
+        caveats.insert(0, place)
 
     score = fit_score(job, config)
-    if track and config.tracks[track].always_go(job.title) and not discarded and not hiring_failure:
-        return TriageResult(Verdict.GO, [ALWAYS_GO_REASON], score, track)
+    always_go = bool(track) and config.tracks[track].always_go(job.title) and not discarded
+    if always_go:
+        # Level and experience never rule out a job the track always lets in; what the
+        # listing asks still shows as a caveat. Place, currency and relocation still count.
+        soft = [f for f in [track_failure, *requirement_failures] if f]
+        failures = [f for f in failures if f not in soft]
+        caveats = [f for f in soft if not f.startswith("Nível acima")] + caveats
     if failures:
         return TriageResult(Verdict.NO_GO, failures + caveats, score, track)
+    if always_go:
+        verdict = Verdict.GO_CAVEATS if caveats else Verdict.GO
+        return TriageResult(verdict, [ALWAYS_GO_REASON, *caveats], score, track)
     if not job.description:
         # Some careers sites show only the title and place: worth a look, not a GO.
         reason = "Sem descrição: triagem só por cargo e local; confira no site"
-        return TriageResult(Verdict.GO_CAVEATS, [reason, *caveats], score, track)
+        # The place to confirm comes first: it is what the card shows.
+        first = caveats[:1] if place else []
+        rest = caveats[1:] if place else caveats
+        return TriageResult(Verdict.GO_CAVEATS, [*first, reason, *rest], score, track)
     if caveats:
         return TriageResult(Verdict.GO_CAVEATS, caveats, score, track)
     return TriageResult(Verdict.GO, [], score, track)

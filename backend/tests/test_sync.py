@@ -212,3 +212,50 @@ def test_old_jobs_age_out_of_found(db_session):
         assert old.verdict == "no_go"
         assert old.verdict_reasons[0].startswith("Publicada há mais de")
         assert all(job.verdict != "no_go" for job in fresh)
+
+
+def test_a_repost_with_a_new_id_on_the_same_source_is_skipped(db_session):
+    with db_session() as db:
+        sync_service.run_sync(db, {"himalayas": himalayas()}, CONFIG, now=NOW)
+        before = db.query(Job).count()
+        original = db.query(Job).order_by(Job.id).first()
+        repost = to_candidate(fixture("search_brazil.json")["jobs"][0])
+        repost.external_id, repost.url = "new-id", "https://example.com/repost"
+        repost.title, repost.company = original.title.upper(), original.company
+        source = himalayas()
+        source.fetch = lambda since, config: FetchResult([repost], 1)
+        run = sync_service.run_sync(db, {"himalayas": source}, CONFIG, now=NOW)[0]
+        assert (run.jobs_created, run.jobs_skipped) == (0, 1)
+        assert db.query(Job).count() == before
+
+
+def test_repeats_saved_before_become_no_go_and_the_oldest_stays(db_session):
+    with db_session() as db:
+
+        def add(external_id: str, status: str = "new") -> Job:
+            job = Job(
+                source="glassdoor",
+                external_id=external_id,
+                title="Analista de Suporte",
+                company="Moot",
+                url=f"https://example.com/{external_id}",
+                status=status,
+                verdict="go_caveats",
+            )
+            db.add(job)
+            db.flush()
+            return job
+
+        first, second, third = add("1"), add("2"), add("3")
+        db.commit()
+        assert sync_service.mark_repeats(db) == 2
+        assert first.verdict == "go_caveats"
+        assert second.verdict == third.verdict == "no_go"
+        assert second.verdict_reasons[0] == f"Repetida da vaga #{first.id}"
+        assert sync_service.mark_repeats(db) == 0  # runs again without piling up reasons
+
+        first.status = "applied"
+        fourth = add("4")
+        db.commit()
+        sync_service.mark_repeats(db)
+        assert first.verdict == "go_caveats" and fourth.verdict == "no_go"

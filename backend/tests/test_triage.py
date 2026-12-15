@@ -5,7 +5,7 @@ import pytest
 
 from app.domain import Verdict, WorkMode
 from app.services.collection import rejection
-from app.services.triage import TriageInput, triage
+from app.services.triage import ALWAYS_GO_REASON, TriageInput, triage
 from app.sources.base import JobCandidate
 from app.text import detect_language, html_to_text
 from app.triage_config import load_config
@@ -171,9 +171,13 @@ def test_recruiter_listing_is_a_caveat():
     assert "Vaga via recrutadora: empresa final não informada" in result.reasons
 
 
-def test_always_go_title_wins_over_failures_but_not_discards():
+def test_always_go_title_wins_over_level_rules_but_not_discards():
     long_ask = ENGLISH + " Requirements: 6+ years of experience with Python."
-    assert triage(job(title="Junior Data Analyst", description=long_ask), CONFIG).verdict == "go"
+    result = triage(job(title="Junior Data Analyst", description=long_ask), CONFIG)
+    assert result.verdict == "go_caveats"  # the years asked show as a caveat
+    assert result.reasons[0] == ALWAYS_GO_REASON
+    assert result.reasons[1].startswith("Pede 6+ anos")
+    assert triage(job(title="Junior Data Analyst"), CONFIG).verdict == "go"
     assert triage(job(title="Data Analyst", description=long_ask), CONFIG).verdict == "no_go"
     assert triage(job(title="Junior Data Analyst Intern"), CONFIG).verdict == "no_go"
 
@@ -215,3 +219,25 @@ def test_blocked_country_in_location_or_title(location, title, blocked):
     config.hiring.accepted_regions = ["Brazil"]
     result = triage(job(location=location, title=title), config)
     assert ("Só contrata em" in " ".join(result.reasons)) is blocked
+
+
+def test_always_go_job_still_fails_the_hard_rules():
+    onsite = job(title="Junior Data Analyst", work_mode=WorkMode.ONSITE)
+    assert triage(onsite, CONFIG).verdict == "no_go"
+
+
+@pytest.mark.parametrize(
+    ("location", "work_mode", "first_reason"),
+    [
+        ("Ancaster", WorkMode.UNKNOWN, "Local não reconhecido como Brasil (Ancaster)"),
+        ("Florianópolis, Santa Catarina", WorkMode.UNKNOWN, "Modalidade não informada"),
+        ("Brasília, DF", WorkMode.UNKNOWN, "Modalidade não informada"),
+        ("Brasil (remoto)", WorkMode.REMOTE, "Sem descrição"),
+        ("Porto Alegre", WorkMode.REMOTE, "Sem descrição"),
+    ],
+)
+def test_alert_jobs_say_what_place_to_confirm(location, work_mode, first_reason):
+    alert = job(title="Data Analyst", location=location, work_mode=work_mode, description=None)
+    result = triage(alert, CONFIG)
+    assert result.verdict == "go_caveats"
+    assert result.reasons[0].startswith(first_reason)
