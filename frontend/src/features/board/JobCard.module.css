@@ -20,10 +20,13 @@
 }
 
 .dragging {
-  position: relative;
-  z-index: 20;
+  opacity: 0.4;
   cursor: grabbing;
+}
+
+.overlay {
   box-shadow: var(--shadow-window-active);
+  cursor: grabbing;
 }
 
 .top {
